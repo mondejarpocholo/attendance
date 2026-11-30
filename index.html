@@ -116,18 +116,17 @@
 
 <script>
 // ============================================================
-//  ⚙️  SET YOUR CSV LINK HERE (one line to change)
+//  ⚙️ SET YOUR CSV LINK HERE 
 // ============================================================
-const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ39bWsiEgk1g1bMpKe262KvTeZJVvn3MBTxOuXFGdaSw1DxOhFIAogd60SgO0OtxJ40i2VVYDMxgPV/pub?gid=401296746&single=true&output=csv';
-// Example (Google Sheets published CSV):
-// 'https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?gid=0&single=true&output=csv'
+const CSV_URL = 'YOUR_CSV_LINK_HERE'; 
+// Example: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ39bWsiEgk1g1bMpKe262KvTeZJVvn3MBTxOuXFGdaSw1DxOhFIAogd60SgO0OtxJ40i2VVYDMxgPV/pub?gid=401296746&single=true&output=csv'
 
-// ---------- constants ----------
+// ---------- Constants ----------
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const SEASONS=['Summer','Autumn','Winter','Spring'];
 const REGULAR_EVENT='Sunday Church Service';
 
-// ---------- state ----------
+// ---------- State ----------
 let DATA=[], EVENTS=[], IMPORT_PLAN=null, UPLOAD_NAME='';
 const $=id=>document.getElementById(id);
 const average=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
@@ -140,7 +139,7 @@ function isRegular(r){return r.event===REGULAR_EVENT}
 function enriched(){return DATA.map(r=>{const p=parseDate(r.date);return {...r,...p,week:Math.ceil(p.d/7),season:Math.floor((p.m%12)/3)}})}
 function change(a,b){if(a==null||b==null||b===0)return '—';const d=a-b,p=d/b*100;return `<span class="${d>=0?'good':'bad'}">${d>=0?'▲':'▼'} ${Math.abs(Math.round(d))} (${Math.abs(p).toFixed(0)}%)</span>`}
 
-// ---------- SVG chart helpers ----------
+// ---------- SVG Charts ----------
 function svgLine(series,labels){
  const W=640,H=230,L=38,R=12,T=12,B=28,vals=series.flatMap(s=>s.values).filter(v=>v!=null),max=Math.max(10,Math.ceil(Math.max(...vals,0)/20)*20);
  const x=i=>L+i*(W-L-R)/(labels.length-1),y=v=>T+(H-T-B)*(1-v/max);let out=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">`;
@@ -158,34 +157,46 @@ function svgBars(values,labels){
  return out+'</svg>';
 }
 
-// ---------- tab switching ----------
+// ---------- Tabs ----------
 function showTab(name){
  ['dash','records','admin'].forEach(v=>{$('view'+v[0].toUpperCase()+v.slice(1)).classList.toggle('hide',v!==name);$('tab'+v[0].toUpperCase()+v.slice(1)).classList.toggle('active',v===name)});
  if(name==='records')renderRecords();
 }
 
-// ---------- CSV auto-load ----------
+// ---------- CSV Auto-load ----------
 async function loadFromCsvUrl(){
  if(!CSV_URL||CSV_URL==='YOUR_CSV_LINK_HERE'){
-   $('loadStatus').textContent='⚠️ Set CSV_URL in the code to auto-load your attendance sheet.';
-   $('metrics').innerHTML='<div class="panel empty">No data loaded. Paste your published Google Sheet CSV link into the <code>CSV_URL</code> constant at the top of the script.</div>';
+   $('loadStatus').textContent='Demo Mode · Set CSV_URL to load your sheet';
+   DATA=[
+      {date:'2024-08-04',event:'Sunday Church Service',headcount:103},
+      {date:'2024-08-11',event:'Sunday Church Service',headcount:90},
+      {date:'2024-08-18',event:'Sunday Church Service',headcount:108},
+      {date:'2024-08-25',event:'Sunday Church Service',headcount:85},
+      {date:'2025-08-03',event:'Sunday Church Service',headcount:122},
+      {date:'2025-08-10',event:'Sunday Church Service',headcount:142},
+      {date:'2025-08-17',event:'Sunday Church Service',headcount:232},
+      {date:'2025-08-24',event:'Sunday Church Service',headcount:125},
+      {date:'2025-04-20',event:'Easter Service',headcount:210}
+   ];
+   EVENTS=[...new Set(DATA.map(r=>r.event))].sort();
+   populateFilters(); render(); renderRecords();
    return;
  }
  try{
-   $('loadStatus').textContent='Fetching CSV from link…';
+   $('loadStatus').textContent='Fetching CSV…';
    const url = CSV_URL + (CSV_URL.includes('?')?'&':'?') + '_t=' + Date.now();
-   const res = await fetch(url, {cache:'no-store'});
+   // Added mode: 'cors' to help with Google Sheets cross-origin issues
+   const res = await fetch(url, {cache:'no-store', mode: 'cors'});
    if(!res.ok) throw new Error('HTTP '+res.status);
    const text = await res.text();
    parseCsvText(text);
  }catch(e){
-   $('loadStatus').textContent='Could not load CSV: '+e.message;
-   $('metrics').innerHTML='<div class="panel empty">Could not load the linked CSV. Check that the sheet is published to the web and the link is correct.</div>';
+   $('loadStatus').textContent='Error: '+e.message;
+   $('metrics').innerHTML='<div class="panel empty">Could not load CSV. Check that your sheet is published to the web.</div>';
  }
 }
 
 function parseCsvText(text){
- // CSV parser — handles quoted fields, commas, newlines
  const rows=[];let cur='',row=[],inQ=false;
  for(let i=0;i<text.length;i++){
    const c=text[i];
@@ -204,7 +215,6 @@ function parseCsvText(text){
  }
  if(cur||row.length){row.push(cur);rows.push(row)}
 
- // find header
  let di=-1,ei=-1,ni=-1,headerIdx=-1;
  for(let i=0;i<Math.min(rows.length,25);i++){
    const h=rows[i].map(norm);
@@ -213,7 +223,7 @@ function parseCsvText(text){
    ni=h.findIndex(x=>['headcount','attendance','numberattending','count'].includes(x));
    if(di>=0&&ei>=0&&ni>=0){headerIdx=i;break}
  }
- if(headerIdx<0) throw new Error('No Service Date / Event / Headcount columns found in CSV.');
+ if(headerIdx<0) throw new Error('Columns not found.');
 
  const records=[],errors=[];
  for(let i=headerIdx+1;i<rows.length;i++){
@@ -228,16 +238,14 @@ function parseCsvText(text){
      records.push({date,event,headcount});
    }catch(e){errors.push(`Row ${i+1}: ${e.message}`)}
  }
- if(errors.length)console.warn('CSV warnings:',errors);
- if(!records.length)throw new Error('No valid records found in CSV.');
-
+ if(!records.length)throw new Error('No valid records.');
  DATA=records;
  EVENTS=[...new Set(records.map(r=>r.event))].sort();
- $('loadStatus').textContent=`${DATA.length.toLocaleString()} records loaded · Updated ${new Date().toLocaleString()}`;
+ $('loadStatus').textContent=`${DATA.length.toLocaleString()} records loaded · ${new Date().toLocaleString()}`;
  populateFilters();render();renderRecords();
 }
 
-// ---------- filter population ----------
+// ---------- Rendering ----------
 function populateFilters(){
  const years=[...new Set(enriched().map(r=>r.y))].sort((a,b)=>b-a);
  const fill=(id,opts)=>$(id).innerHTML=opts.map(o=>`<option value="${safe(o.value)}">${safe(o.label)}</option>`).join('');
@@ -250,9 +258,8 @@ function populateFilters(){
  $('singleDate').value=new Date().toISOString().slice(0,10);
 }
 
-// ---------- dashboard render ----------
 function render(){
- if(!DATA.length){$('metrics').innerHTML='<div class="panel empty">No attendance records available.</div>';return}
+ if(!DATA.length){$('metrics').innerHTML='<div class="panel empty">No data.</div>';return}
  const D=enriched(),A=+$('yearA').value,B=+$('yearB').value,byYear=y=>D.filter(r=>r.y===y),regular=y=>byYear(y).filter(isRegular),special=y=>byYear(y).filter(r=>!isRegular(r));
  const kpis=[
   ['Average per regular service',average(regular(A).map(r=>r.headcount)),average(regular(B).map(r=>r.headcount))],
@@ -268,57 +275,58 @@ function render(){
  $('seasonTable').innerHTML=`<table><thead><tr><th>Season</th><th class="num">${A}</th><th class="num">${B}</th><th class="num">Change</th></tr></thead><tbody>${seasonRows}</tbody></table>`;
  const month=+$('monthPick').value,weekly=[];
  for(let w=1;w<=5;w++){const sumFor=y=>{const rows=byYear(y).filter(r=>r.m===month&&r.week===w);return rows.length?total(rows.map(r=>r.headcount)):null};const a=sumFor(A),b=sumFor(B);if(a!=null||b!=null)weekly.push(`<tr><td>Week ${w}</td><td class="num">${number(a)}</td><td class="num">${number(b)}</td><td class="num">${change(a,b)}</td></tr>`)}
- $('weeklyTable').innerHTML=`<table><thead><tr><th>Week</th><th class="num">${A}</th><th class="num">${B}</th><th class="num">Change</th></tr></thead><tbody>${weekly.join('')||'<tr><td colspan="4">No services recorded for this month.</td></tr>'}</tbody></table>`;
+ $('weeklyTable').innerHTML=`<table><thead><tr><th>Week</th><th class="num">${A}</th><th class="num">${B}</th><th class="num">Change</th></tr></thead><tbody>${weekly.join('')||'<tr><td colspan="4">No services.</td></tr>'}</tbody></table>`;
  const years=[...new Set(D.map(r=>r.y))].sort((a,b)=>a-b);$('yearChart').innerHTML=svgBars(years.map(y=>average(D.filter(r=>r.y===y&&isRegular(r)).map(r=>r.headcount))),years);
 }
 
 function renderRecords(){
  const y=$('recordYear').value||'all',ev=$('recordEvent').value||'all',q=($('recordSearch').value||'').toLowerCase();
  const rows=[...DATA].filter(r=>(y==='all'||parseDate(r.date).y===+y)&&(ev==='all'||r.event===ev)&&(r.date.includes(q)||r.event.toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
- $('recordsTable').innerHTML=rows.length?`<table><thead><tr><th>Service date</th><th>Event</th><th class="num">Headcount</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.date}</td><td>${safe(r.event)}</td><td class="num">${r.headcount}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No records match your search.</div>';
+ $('recordsTable').innerHTML=rows.length?`<table><thead><tr><th>Service date</th><th>Event</th><th class="num">Headcount</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.date}</td><td>${safe(r.event)}</td><td class="num">${r.headcount}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No records.</div>';
 }
 
-// ---------- single save (local only) ----------
+// ---------- Admin Tools ----------
 function saveSingle(){
  const date=$('singleDate').value,event=$('singleEvent').value,headcount=Number($('singleCount').value);
- if(!date||$('singleCount').value===''||!Number.isInteger(headcount)||headcount<0){$('singleMsg').textContent='Enter a service date and a whole-number headcount.';return}
+ if(!date||$('singleCount').value===''||!Number.isInteger(headcount)||headcount<0){$('singleMsg').textContent='Enter a date and a whole-number headcount.';return}
  const existing=DATA.find(r=>r.date===date&&r.event===event);
- if(existing){$('singleMsg').textContent='A record for this date and event already exists. Bulk import allows approved overwrites.';return}
+ if(existing){$('singleMsg').textContent='Record already exists. Use bulk import to overwrite.';return}
  DATA.push({date,event,headcount});
  if(!EVENTS.includes(event)){EVENTS.push(event);EVENTS.sort()}
- $('singleMsg').textContent='Record added to this page (not saved to the CSV).';
+ $('singleMsg').textContent='Record added (demo only).';
  $('singleCount').value='';
  populateFilters();render();renderRecords();
 }
 
-// ---------- import helpers ----------
 function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function dateFromCell(v,cell){
  if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
  if(typeof v==='number'&&cell&&cell.t==='n'){const d=XLSX.SSF.parse_date_code(v);if(d)return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`}
  const s=String(v||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m){const day=+m[1],month=+m[2],year=+m[3];if(day>12)return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;if(month>12)return `${year}-${String(day).padStart(2,'0')}-${String(month).padStart(2,'0')}`;return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
- throw new Error('Unrecognised date: '+s+'. Prefer YYYY-MM-DD.');
+ throw new Error('Unrecognised date: '+s);
 }
+
 function validateUpload(){
- const f=$('uploadFile').files[0];if(!f){$('uploadMsg').textContent='Choose a workbook first.';return}
- if(typeof XLSX==='undefined'){$('uploadMsg').textContent='Spreadsheet reader did not load.';return}
- UPLOAD_NAME=f.name;$('validateBtn').disabled=true;$('uploadMsg').textContent='Reading workbook…';
+ const f=$('uploadFile').files[0];if(!f){$('uploadMsg').textContent='Choose a file first.';return}
+ if(typeof XLSX==='undefined'){$('uploadMsg').textContent='SheetJS failed to load.';return}
+ UPLOAD_NAME=f.name;$('validateBtn').disabled=true;$('uploadMsg').textContent='Reading…';
  f.arrayBuffer().then(buf=>{
   const book=XLSX.read(buf,{type:'array',cellDates:true});let matrix=null,cols=null,sheetName='';
   for(const name of book.SheetNames){const rows=XLSX.utils.sheet_to_json(book.Sheets[name],{header:1,defval:''});for(let i=0;i<Math.min(rows.length,25);i++){
    const h=rows[i].map(norm),di=h.findIndex(x=>['servicedate','date','week'].includes(x)),ei=h.findIndex(x=>['event','servicetype'].includes(x)),ni=h.findIndex(x=>['headcount','attendance','numberattending','count'].includes(x));
    if(di>=0&&ei>=0&&ni>=0){matrix=rows.slice(i+1);cols={di,ei,ni};sheetName=name;break}
   }if(matrix)break}
-  if(!matrix)throw new Error('Could not find Service Date, Event and Headcount columns.');
+  if(!matrix)throw new Error('Could not find required columns.');
   const records=[],errors=[];
   matrix.forEach((r,i)=>{if(!r[cols.di]&&!r[cols.ei]&&!r[cols.ni])return;try{const date=dateFromCell(r[cols.di],null),event=String(r[cols.ei]||'').trim(),headcount=Number(r[cols.ni]);if(!event)throw new Error('Missing event');if(!Number.isInteger(headcount)||headcount<0)throw new Error('Headcount must be a whole number ≥ 0');records.push({date,event,headcount})}catch(e){errors.push(`Row ${i+2}: ${e.message}`)}});
   if(errors.length)throw new Error(errors.slice(0,8).join(' · '));
-  if(!records.length)throw new Error('No valid attendance records found.');
-  $('uploadMsg').textContent=`Found ${records.length} records in “${sheetName}”.`;
+  if(!records.length)throw new Error('No valid records found.');
+  $('uploadMsg').textContent=`Found ${records.length} records in "${sheetName}".`;
   showImportPlan(buildPlan(records));
  }).catch(e=>{$('uploadMsg').textContent=e.message;$('validateBtn').disabled=false});
 }
+
 function buildPlan(records){
  const existing={};DATA.forEach(r=>{existing[r.date+'|'+r.event]=r});
  const plan={total:records.length,newRecords:[],identical:[],conflicts:[]};
@@ -329,6 +337,30 @@ function buildPlan(records){
  });
  return plan;
 }
+
 function showImportPlan(p){
  IMPORT_PLAN=p;$('importReview').classList.remove('hide');
- $('importSummary').innerHTML=`<span>${
+ $('importSummary').innerHTML=`<span>${p.total} rows checked</span><span class="good">${p.newRecords.length} new</span><span>${p.identical.length} identical · skipped</span><span class="warn">${p.conflicts.length} conflicts</span>`;
+ $('newTable').innerHTML=p.newRecords.length?`<table><thead><tr><th>Date</th><th>Event</th><th class="num">Headcount</th></tr></thead><tbody>${p.newRecords.slice(0,150).map(r=>`<tr><td>${r.date}</td><td>${safe(r.event)}</td><td class="num">${r.headcount}</td></tr>`).join('')}</tbody></table>${p.newRecords.length>150?`<p class="note">Showing 150 of ${p.newRecords.length}.</p>`:''}`:'<div class="empty">No new rows.</div>';
+ $('conflictTable').innerHTML=p.conflicts.length?`<table><thead><tr><th>Approve</th><th>Date</th><th>Event</th><th class="num">Current</th><th class="num">Uploaded</th></tr></thead><tbody>${p.conflicts.map((r,i)=>`<tr><td><input type="checkbox" class="approveConflict" data-index="${i}"></td><td>${r.date}</td><td>${safe(r.event)}</td><td class="num">${r.oldHeadcount}</td><td class="num">${r.newHeadcount}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No conflicts found.</div>';
+ $('commitBtn').disabled=false;$('validateBtn').disabled=false;$('uploadMsg').textContent='Preview ready.';
+}
+
+function commitImport(){
+ if(!IMPORT_PLAN)return;
+ const approved=[...document.querySelectorAll('.approveConflict:checked')].map(el=>IMPORT_PLAN.conflicts[Number(el.dataset.index)]);
+ $('commitBtn').disabled=true;$('commitMsg').textContent='Saving…';
+ let added=0,updated=0,skipped=IMPORT_PLAN.identical.length;
+ IMPORT_PLAN.newRecords.forEach(r=>{DATA.push(r);added++});
+ approved.forEach(r=>{const existing=DATA.find(d=>d.date===r.date&&d.event===r.event);if(existing){existing.headcount=r.newHeadcount;updated++}});
+ $('commitMsg').textContent=`Import complete: ${added} added, ${updated} updated, ${skipped} skipped.`;
+ IMPORT_PLAN=null;
+ populateFilters();render();renderRecords();
+ $('loadStatus').textContent=`${DATA.length.toLocaleString()} records loaded · ${new Date().toLocaleString()}`;
+}
+
+// Start app
+loadFromCsvUrl();
+</script>
+</body>
+</html>
