@@ -6,145 +6,29 @@
   <title>Transform Church · Live Attendance</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    :root {
-      --navy: #142b3b;
-      --navy2: #1e4053;
-      --gold: #c59a55;
-      --paper: #f5f4ef;
-      --white: #fff;
-      --ink: #1e2932;
-      --muted: #697783;
-      --line: #e4e6e3;
-      --green: #24764c;
-      --red: #b43b3b;
-      --shadow: 0 12px 36px rgba(23, 43, 57, .07);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    .top {
-      background: linear-gradient(120deg, var(--navy), var(--navy2));
-      color: white;
-      padding: 28px max(22px, calc((100% - 1180px)/2));
-    }
-    .brand { display: flex; align-items: center; gap: 13px; }
-    .mark {
-      width: 44px; height: 44px; border-radius: 13px;
-      background: rgba(255,255,255,.12);
-      display: grid; place-items: center; font-size: 23px;
-    }
-    .eyebrow { font-size: 11px; letter-spacing: .17em; text-transform: uppercase; color: #d8bd91; font-weight: 700; }
-    .top h1 { font-size: 25px; line-height: 1.15; margin: 3px 0 4px; font-weight: 700; }
-    .top p { margin: 0; color: #d8e0e4; font-size: 13px; }
-    main { max-width: 1180px; margin: 0 auto; padding: 24px 22px 48px; }
-    .toolbar {
-      display: flex; justify-content: space-between; gap: 14px;
-      align-items: center; flex-wrap: wrap; margin-bottom: 18px;
-    }
-    .tabs {
-      display: flex; gap: 6px; background: #e9e9e3; padding: 5px; border-radius: 12px;
-    }
-    .tabs button {
-      border: 0; background: transparent; color: #52616a;
-      padding: 9px 15px; border-radius: 9px;
-      font: inherit; font-size: 13px; font-weight: 650; cursor: pointer;
-    }
-    .tabs button.active {
-      background: white; color: var(--navy);
-      box-shadow: 0 2px 8px #172b3912;
-    }
-    .status { font-size: 12px; color: var(--muted); }
-    .btn {
-      border: 0; border-radius: 9px; background: var(--navy); color: #fff;
-      padding: 10px 15px; font: inherit; font-size: 13px; font-weight: 650;
-      cursor: pointer;
-    }
-    .btn.secondary { background: white; color: var(--navy); border: 1px solid var(--line); }
-    .btn:disabled { opacity: .45; cursor: not-allowed; }
-    .filters { display: flex; gap: 10px; flex-wrap: wrap; }
-    .field {
-      display: flex; flex-direction: column; gap: 4px;
-      color: var(--muted); font-size: 11px; font-weight: 650;
-    }
-    .field select, .field input {
-      min-width: 118px; border: 1px solid var(--line);
-      background: white; border-radius: 8px;
-      padding: 9px 10px; color: var(--ink);
-      font: inherit; font-size: 13px;
-    }
-    .grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0,1fr));
-      gap: 13px; margin-bottom: 15px;
-    }
-    .panel {
-      background: white; border: 1px solid var(--line);
-      border-radius: 15px; padding: 18px;
-      box-shadow: var(--shadow); margin-bottom: 15px;
-    }
-    .metric small { display: block; color: var(--muted); font-size: 11px; font-weight: 650; }
-    .metric strong { display: block; font-size: 29px; letter-spacing: -.04em; margin: 4px 0; }
-    .metric span { font-size: 11px; color: var(--muted); }
-    .section-head {
-      display: flex; justify-content: space-between; gap: 12px;
-      align-items: center; margin-bottom: 12px;
-    }
-    .section-head h2, .panel h2 { font-size: 15px; margin: 0; font-weight: 750; color: var(--navy); }
-    .section-head p { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
-    .charts { display: grid; grid-template-columns: 1.25fr .75fr; gap: 15px; }
-    .chart { width: 100%; height: auto; display: block; }
-    .legend { font-size: 11px; color: var(--muted); display: flex; gap: 14px; margin-top: 8px; }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
-    .table-wrap { overflow: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 9px; border-bottom: 1px solid #edf0ed; text-align: left; white-space: nowrap; }
-    th { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; font-weight: 750; }
-    td.num, th.num { text-align: right; }
-    .empty { padding: 25px; text-align: center; color: var(--muted); font-size: 13px; }
-    .hide { display: none !important; }
-    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-    .drop {
-      border: 1.5px dashed #cbd3d2; border-radius: 12px;
-      padding: 20px; background: #fbfcfa;
-    }
-    .drop input { max-width: 100%; margin: 8px 0; }
-    .note { font-size: 12px; color: var(--muted); }
-    .good { color: var(--green); }
-    .warn { color: #94601d; }
-    .bad { color: var(--red); }
-    .summary { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-    .summary span { background: #f3f5f3; border-radius: 8px; padding: 7px 10px; font-size: 12px; }
-    .rowform { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
-    .rowform .field input, .rowform .field select { min-width: 150px; }
-    .msg { font-size: 12px; margin-top: 10px; color: var(--muted); }
-    .footer { color: #879199; font-size: 11px; text-align: center; padding: 15px; }
-    @media(max-width: 800px) {
-      .grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-      .charts, .admin-grid { grid-template-columns: 1fr; }
-      .top { padding: 23px 20px; }
-      main { padding: 18px 14px 36px; }
-    }
-    @media(max-width: 430px) {
-      .grid { gap: 8px; }
-      .panel { padding: 14px; }
-      .metric strong { font-size: 25px; }
-      .tabs button { padding: 8px 10px; }
-      .top h1 { font-size: 22px; }
-    }
+    :root{--navy:#142b3b;--navy2:#1e4053;--gold:#c59a55;--paper:#f5f4ef;--white:#fff;--ink:#1e2932;--muted:#697783;--line:#e4e6e3;--green:#24764c;--red:#b43b3b;--shadow:0 12px 36px rgba(23,43,57,.07)}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .top{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;padding:28px max(22px,calc((100% - 1180px)/2))}
+    .brand{display:flex;align-items:center;gap:13px}.mark{width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:23px}
+    .eyebrow{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#d8bd91;font-weight:700}.top h1{font-size:25px;line-height:1.15;margin:3px 0 4px;font-weight:700}.top p{margin:0;color:#d8e0e4;font-size:13px}
+    main{max-width:1180px;margin:0 auto;padding:24px 22px 48px}.toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+    .tabs{display:flex;gap:6px;background:#e9e9e3;padding:5px;border-radius:12px}.tabs button{border:0;background:transparent;color:#52616a;padding:9px 15px;border-radius:9px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}.tabs button.active{background:white;color:var(--navy);box-shadow:0 2px 8px #172b3912}
+    .status{font-size:12px;color:var(--muted)}.btn{border:0;border-radius:9px;background:var(--navy);color:#fff;padding:10px 15px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}.btn.secondary{background:white;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .filters{display:flex;gap:10px;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:11px;font-weight:650}.field select,.field input{min-width:118px;border:1px solid var(--line);background:white;border-radius:8px;padding:9px 10px;color:var(--ink);font:inherit;font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:15px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:var(--shadow);margin-bottom:15px}.metric small{display:block;color:var(--muted);font-size:11px;font-weight:650}.metric strong{display:block;font-size:29px;letter-spacing:-.04em;margin:4px 0}.metric span{font-size:11px;color:var(--muted)}
+    .section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.section-head h2,.panel h2{font-size:15px;margin:0;font-weight:750;color:var(--navy)}.section-head p{font-size:11px;color:var(--muted);margin:3px 0 0}
+    .charts{display:grid;grid-template-columns:1.25fr .75fr;gap:15px}.chart{width:100%;height:auto;display:block}.legend{font-size:11px;color:var(--muted);display:flex;gap:14px;margin-top:8px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 9px;border-bottom:1px solid #edf0ed;text-align:left;white-space:nowrap}th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:750}td.num,th.num{text-align:right}.pill{display:inline-block;background:#f1f4f2;color:#4d5b63;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:700}
+    .empty{padding:25px;text-align:center;color:var(--muted);font-size:13px}.hide{display:none!important}.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.drop{border:1.5px dashed #cbd3d2;border-radius:12px;padding:20px;background:#fbfcfa}.drop input{max-width:100%;margin:8px 0}.note{font-size:12px;color:var(--muted)}.good{color:var(--green)}.warn{color:#94601d}.bad{color:var(--red)}.summary{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.summary span{background:#f3f5f3;border-radius:8px;padding:7px 10px;font-size:12px}.rowform{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.rowform .field input,.rowform .field select{min-width:150px}.msg{font-size:12px;margin-top:10px;color:var(--muted)}.footer{color:#879199;font-size:11px;text-align:center;padding:15px}
+    @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.charts,.admin-grid{grid-template-columns:1fr}.top{padding:23px 20px}main{padding:18px 14px 36px}}
+    @media(max-width:430px){.grid{gap:8px}.panel{padding:14px}.metric strong{font-size:25px}.tabs button{padding:8px 10px}.top h1{font-size:22px}}
   </style>
 </head>
 <body>
 <header class="top">
   <div class="brand">
     <div class="mark">✝</div>
-    <div>
-      <div class="eyebrow">Transform Church</div>
-      <h1>Weekly Attendance</h1>
-      <p>Upload your CSV to view live records, trends, and comparisons</p>
-    </div>
+    <div><div class="eyebrow">Transform Church</div><h1>Weekly Attendance</h1><p>Attendance insights, service records and year-on-year trends</p></div>
   </div>
 </header>
 <main>
@@ -152,93 +36,45 @@
     <div class="tabs">
       <button class="active" id="tabDash" onclick="showTab('dash')">Dashboard</button>
       <button id="tabRecords" onclick="showTab('records')">Service records</button>
-      <button id="tabAdmin" class="hide" onclick="showTab('admin')">Admin tools</button>
+      <button id="tabAdmin" onclick="showTab('admin')">Admin tools</button>
     </div>
     <div class="rowform">
-      <span class="status" id="loadStatus">No data loaded · Upload a CSV to begin</span>
-      <button class="btn secondary" onclick="loadData()">Refresh</button>
+      <span class="status" id="loadStatus">Connecting to attendance CSV…</span>
+      <button class="btn secondary" onclick="loadFromCsvUrl()">Refresh</button>
     </div>
   </div>
 
-  <!-- Dashboard view -->
   <section id="viewDash">
     <div class="panel">
-      <div class="section-head">
-        <div>
-          <h2>Compare attendance by year</h2>
-          <p>Regular Sunday services are compared separately from special events</p>
-        </div>
-        <div class="filters">
-          <label class="field">Year A<select id="yearA" onchange="render()"></select></label>
-          <label class="field">Compare with<select id="yearB" onchange="render()"></select></label>
-        </div>
+      <div class="section-head"><div><h2>Compare attendance by year</h2><p>Regular Sunday services are compared separately from special events</p></div>
+        <div class="filters"><label class="field">Year A<select id="yearA" onchange="render()"></select></label><label class="field">Compare with<select id="yearB" onchange="render()"></select></label></div>
       </div>
     </div>
     <div class="grid" id="metrics"></div>
     <div class="charts">
-      <div class="panel">
-        <div class="section-head">
-          <div>
-            <h2>Monthly average · regular services</h2>
-            <p>Average headcount for each month</p>
-          </div>
-        </div>
-        <div id="monthlyChart"></div>
-        <div class="legend">
-          <span><i class="dot" style="background:#c59a55"></i><span id="legendB"></span></span>
-          <span><i class="dot" style="background:#315f79"></i><span id="legendA"></span></span>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="section-head">
-          <div>
-            <h2>Seasonal average</h2>
-            <p>Regular services by season</p>
-          </div>
-        </div>
-        <div id="seasonTable" class="table-wrap"></div>
-      </div>
+      <div class="panel"><div class="section-head"><div><h2>Monthly average · regular services</h2><p>Average headcount for each month</p></div></div><div id="monthlyChart"></div><div class="legend"><span><i class="dot" style="background:#c59a55"></i><span id="legendB"></span></span><span><i class="dot" style="background:#315f79"></i><span id="legendA"></span></span></div></div>
+      <div class="panel"><div class="section-head"><div><h2>Seasonal average</h2><p>Regular services by season</p></div></div><div id="seasonTable" class="table-wrap"></div></div>
     </div>
     <div class="panel">
-      <div class="section-head">
-        <div>
-          <h2>Sunday by Sunday</h2>
-          <p>Compare weekly totals within a selected month</p>
-        </div>
-        <label class="field">Month<select id="monthPick" onchange="render()"></select></label>
-      </div>
+      <div class="section-head"><div><h2>Sunday by Sunday</h2><p>Compare weekly totals within a selected month</p></div><label class="field">Month<select id="monthPick" onchange="render()"></select></label></div>
       <div class="table-wrap" id="weeklyTable"></div>
     </div>
     <div class="panel">
-      <div class="section-head">
-        <div>
-          <h2>Average regular attendance · all years</h2>
-          <p>Yearly average, excluding special events</p>
-        </div>
-      </div>
+      <div class="section-head"><div><h2>Average regular attendance · all years</h2><p>Yearly average, excluding special events</p></div></div>
       <div id="yearChart"></div>
     </div>
   </section>
 
-  <!-- Records view -->
   <section id="viewRecords" class="hide">
     <div class="panel">
-      <div class="section-head">
-        <div>
-          <h2>Service records</h2>
-          <p>Search and review the attendance history</p>
-        </div>
-        <div class="filters">
-          <label class="field">Year<select id="recordYear" onchange="renderRecords()"></select></label>
-          <label class="field">Event<select id="recordEvent" onchange="renderRecords()"></select></label>
-        </div>
+      <div class="section-head"><div><h2>Service records</h2><p>Search and review the attendance history</p></div>
+        <div class="filters"><label class="field">Year<select id="recordYear" onchange="renderRecords()"></select></label><label class="field">Event<select id="recordEvent" onchange="renderRecords()"></select></label></div>
       </div>
       <label class="field">Search records<input id="recordSearch" placeholder="Search date or event…" oninput="renderRecords()"></label>
       <div class="table-wrap" id="recordsTable"></div>
     </div>
   </section>
 
-  <!-- Admin view -->
   <section id="viewAdmin" class="hide">
     <div class="admin-grid">
       <div class="panel">
@@ -264,12 +100,7 @@
       </div>
     </div>
     <div id="importReview" class="panel hide">
-      <div class="section-head">
-        <div>
-          <h2>Review import</h2>
-          <p>Check the rows before committing changes</p>
-        </div>
-      </div>
+      <div class="section-head"><div><h2>Review import</h2><p>Check the rows before committing changes</p></div></div>
       <div id="importSummary" class="summary"></div>
       <h3 style="font-size:13px">Conflicting records · select updates to approve</h3>
       <p class="note">Unchecked conflicts will remain unchanged in the database.</p>
@@ -284,290 +115,220 @@
 </main>
 
 <script>
-  // ---------- Constants ----------
-  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const SEASONS = ['Summer','Autumn','Winter','Spring'];
-  const REGULAR_EVENT = 'Sunday Church Service';
+// ============================================================
+//  ⚙️  SET YOUR CSV LINK HERE (one line to change)
+// ============================================================
+const CSV_URL = 'YOUR_CSV_LINK_HERE';
+// Example (Google Sheets published CSV):
+// 'https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?gid=0&single=true&output=csv'
 
-  // ---------- State ----------
-  let DATA = [];               // Array of { date: 'YYYY-MM-DD', event: string, headcount: number }
-  let EVENTS = [];             // Array of unique event names
-  let IS_ADMIN = true;         // Always true for this standalone version
-  let IMPORT_PLAN = null;
-  let UPLOAD_NAME = '';
+// ---------- constants ----------
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SEASONS=['Summer','Autumn','Winter','Spring'];
+const REGULAR_EVENT='Sunday Church Service';
 
-  // ---------- DOM helpers ----------
-  const $ = id => document.getElementById(id);
-  const average = arr => arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null;
-  const total = arr => arr.reduce((s, v) => s + v, 0);
-  const number = v => v == null ? '—' : Math.round(v).toLocaleString();
-  const safe = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- state ----------
+let DATA=[], EVENTS=[], IMPORT_PLAN=null, UPLOAD_NAME='';
+const $=id=>document.getElementById(id);
+const average=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+const total=a=>a.reduce((s,v)=>s+v,0);
+const number=v=>v==null?'—':Math.round(v).toLocaleString();
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  // ---------- Date helpers ----------
-  function parseDate(s) {
-    const [y, m, d] = s.split('-').map(Number);
-    return { y, m, d, dt: new Date(Date.UTC(y, m - 1, d)) };
-  }
-  function isRegular(r) { return r.event === REGULAR_EVENT; }
-  function enriched() {
-    return DATA.map(r => {
-      const p = parseDate(r.date);
-      return { ...r, ...p, week: Math.ceil(p.d / 7), season: Math.floor((p.m % 12) / 3) };
-    });
-  }
-  function change(a, b) {
-    if (a == null || b == null || b === 0) return '—';
-    const d = a - b, p = d / b * 100;
-    return `<span class="${d >= 0 ? 'good' : 'bad'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(d))} (${Math.abs(p).toFixed(0)}%)</span>`;
-  }
+function parseDate(s){const [y,m,d]=s.split('-').map(Number);return {y,m,d,dt:new Date(Date.UTC(y,m-1,d))}}
+function isRegular(r){return r.event===REGULAR_EVENT}
+function enriched(){return DATA.map(r=>{const p=parseDate(r.date);return {...r,...p,week:Math.ceil(p.d/7),season:Math.floor((p.m%12)/3)}})}
+function change(a,b){if(a==null||b==null||b===0)return '—';const d=a-b,p=d/b*100;return `<span class="${d>=0?'good':'bad'}">${d>=0?'▲':'▼'} ${Math.abs(Math.round(d))} (${Math.abs(p).toFixed(0)}%)</span>`}
 
-  // ---------- Chart rendering (SVG) ----------
-  function svgLine(series, labels) {
-    const W = 640, H = 230, L = 38, R = 12, T = 12, B = 28;
-    const vals = series.flatMap(s => s.values).filter(v => v != null);
-    const max = Math.max(10, Math.ceil(Math.max(...vals, 0) / 20) * 20);
-    const x = i => L + i * (W - L - R) / (labels.length - 1);
-    const y = v => T + (H - T - B) * (1 - v / max);
-    let out = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly attendance trend">`;
-    for (let k = 0; k <= 4; k++) {
-      let v = max * k / 4;
-      out += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e7ebe8"/>`;
-      out += `<text x="${L - 7}" y="${y(v) + 4}" text-anchor="end" fill="#78858c" font-size="10">${Math.round(v)}</text>`;
-    }
-    labels.forEach((l, i) => out += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle" fill="#78858c" font-size="10">${l}</text>`);
-    series.forEach(s => {
-      let d = '', pen = false;
-      s.values.forEach((v, i) => {
-        if (v == null) { pen = false; return; }
-        d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1);
-        pen = true;
-      });
-      out += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
-      s.values.forEach((v, i) => {
-        if (v != null) out += `<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${s.color}"/>`;
-      });
-    });
-    return out + '</svg>';
-  }
+// ---------- SVG chart helpers ----------
+function svgLine(series,labels){
+ const W=640,H=230,L=38,R=12,T=12,B=28,vals=series.flatMap(s=>s.values).filter(v=>v!=null),max=Math.max(10,Math.ceil(Math.max(...vals,0)/20)*20);
+ const x=i=>L+i*(W-L-R)/(labels.length-1),y=v=>T+(H-T-B)*(1-v/max);let out=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">`;
+ for(let k=0;k<=4;k++){let v=max*k/4;out+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e7ebe8"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end" fill="#78858c" font-size="10">${Math.round(v)}</text>`}
+ labels.forEach((l,i)=>out+=`<text x="${x(i)}" y="${H-7}" text-anchor="middle" fill="#78858c" font-size="10">${l}</text>`);
+ series.forEach(s=>{let d='',pen=false;s.values.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true});out+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;s.values.forEach((v,i)=>{if(v!=null)out+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${s.color}"/>`})});
+ return out+'</svg>';
+}
+function svgBars(values,labels){
+ const W=640,H=205,L=38,R=8,T=15,B=28,max=Math.max(20,Math.ceil(Math.max(...values.filter(v=>v!=null),0)/20)*20),bw=(W-L-R)/Math.max(1,values.length);
+ let out=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">`;
+ for(let k=0;k<=4;k++){const v=max*k/4,yy=T+(H-T-B)*(1-v/max);out+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#e7ebe8"/><text x="${L-7}" y="${yy+4}" text-anchor="end" fill="#78858c" font-size="10">${Math.round(v)}</text>`}
+ values.forEach((v,i)=>{if(v==null)return;const h=(H-T-B)*v/max,xx=L+i*bw+bw*.2;out+=`<rect x="${xx}" y="${H-B-h}" width="${bw*.6}" height="${h}" rx="4" fill="#315f79"/><text x="${xx+bw*.3}" y="${H-B-h-5}" text-anchor="middle" fill="#53636d" font-size="10">${Math.round(v)}</text>`});
+ labels.forEach((l,i)=>out+=`<text x="${L+i*bw+bw/2}" y="${H-7}" text-anchor="middle" fill="#78858c" font-size="10">${l}</text>`);
+ return out+'</svg>';
+}
 
-  function svgBars(values, labels) {
-    const W = 640, H = 205, L = 38, R = 8, T = 15, B = 28;
-    const max = Math.max(20, Math.ceil(Math.max(...values.filter(v => v != null), 0) / 20) * 20);
-    const bw = (W - L - R) / Math.max(1, values.length);
-    let out = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Average attendance by year">`;
-    for (let k = 0; k <= 4; k++) {
-      const v = max * k / 4, yy = T + (H - T - B) * (1 - v / max);
-      out += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#e7ebe8"/>`;
-      out += `<text x="${L - 7}" y="${yy + 4}" text-anchor="end" fill="#78858c" font-size="10">${Math.round(v)}</text>`;
-    }
-    values.forEach((v, i) => {
-      if (v == null) return;
-      const h = (H - T - B) * v / max, xx = L + i * bw + bw * .2;
-      out += `<rect x="${xx}" y="${H - B - h}" width="${bw * .6}" height="${h}" rx="4" fill="#315f79"/>`;
-      out += `<text x="${xx + bw * .3}" y="${H - B - h - 5}" text-anchor="middle" fill="#53636d" font-size="10">${Math.round(v)}</text>`;
-    });
-    labels.forEach((l, i) => out += `<text x="${L + i * bw + bw / 2}" y="${H - 7}" text-anchor="middle" fill="#78858c" font-size="10">${l}</text>`);
-    return out + '</svg>';
-  }
+// ---------- tab switching ----------
+function showTab(name){
+ ['dash','records','admin'].forEach(v=>{$('view'+v[0].toUpperCase()+v.slice(1)).classList.toggle('hide',v!==name);$('tab'+v[0].toUpperCase()+v.slice(1)).classList.toggle('active',v===name)});
+ if(name==='records')renderRecords();
+}
 
-  // ---------- UI tab switching ----------
-  function showTab(name) {
-    ['dash', 'records', 'admin'].forEach(v => {
-      $('view' + v[0].toUpperCase() + v.slice(1)).classList.toggle('hide', v !== name);
-      $('tab' + v[0].toUpperCase() + v.slice(1)).classList.toggle('active', v === name);
-    });
-    if (name === 'records') renderRecords();
-  }
+// ---------- CSV auto-load ----------
+async function loadFromCsvUrl(){
+ if(!CSV_URL||CSV_URL==='YOUR_CSV_LINK_HERE'){
+   $('loadStatus').textContent='⚠️ Set CSV_URL in the code to auto-load your attendance sheet.';
+   $('metrics').innerHTML='<div class="panel empty">No data loaded. Paste your published Google Sheet CSV link into the <code>CSV_URL</code> constant at the top of the script.</div>';
+   return;
+ }
+ try{
+   $('loadStatus').textContent='Fetching CSV from link…';
+   const url = CSV_URL + (CSV_URL.includes('?')?'&':'?') + '_t=' + Date.now();
+   const res = await fetch(url, {cache:'no-store'});
+   if(!res.ok) throw new Error('HTTP '+res.status);
+   const text = await res.text();
+   parseCsvText(text);
+ }catch(e){
+   $('loadStatus').textContent='Could not load CSV: '+e.message;
+   $('metrics').innerHTML='<div class="panel empty">Could not load the linked CSV. Check that the sheet is published to the web and the link is correct.</div>';
+ }
+}
 
-  // ---------- Data loading & refresh ----------
-  function loadData() {
-    // Since this is a standalone page, "loadData" re-renders with current DATA.
-    // Uploading a CSV will replace DATA.
-    if (DATA.length === 0) {
-      $('loadStatus').textContent = 'No data loaded · Upload a CSV to begin';
-      $('metrics').innerHTML = '<div class="panel empty">No attendance records available. Upload a CSV file in the Admin tab.</div>';
-      return;
-    }
-    populateFilters();
-    render();
-    $('loadStatus').textContent = `${DATA.length.toLocaleString()} records loaded · Updated ${new Date().toLocaleString()}`;
-  }
+function parseCsvText(text){
+ // CSV parser — handles quoted fields, commas, newlines
+ const rows=[];let cur='',row=[],inQ=false;
+ for(let i=0;i<text.length;i++){
+   const c=text[i];
+   if(inQ){
+     if(c==='"'&&text[i+1]==='"'){cur+='"';i++}
+     else if(c==='"'){inQ=false}
+     else cur+=c;
+   }else{
+     if(c==='"')inQ=true;
+     else if(c===','){row.push(cur);cur=''}
+     else if(c==='\n'||c==='\r'){
+       if(cur||row.length){row.push(cur);rows.push(row);row=[];cur=''}
+       if(c==='\r'&&text[i+1]==='\n')i++;
+     }else cur+=c;
+   }
+ }
+ if(cur||row.length){row.push(cur);rows.push(row)}
 
-  // ---------- Populate filter dropdowns ----------
-  function populateFilters() {
-    const years = [...new Set(enriched().map(r => r.y))].sort((a, b) => b - a);
-    const fill = (id, opts) => $(id).innerHTML = opts.map(o => `<option value="${safe(o.value)}">${safe(o.label)}</option>`).join('');
-    fill('yearA', years.map(y => ({ value: y, label: y })));
-    fill('yearB', years.map(y => ({ value: y, label: y })));
-    if (years.length) {
-      $('yearA').value = years[0];
-      $('yearB').value = years[1] || years[0];
-    }
-    fill('monthPick', MONTHS.map((m, i) => ({ value: i + 1, label: m })));
-    $('monthPick').value = String(new Date().getMonth() + 1);
-    fill('recordYear', [{ value: 'all', label: 'All years' }, ...years.map(y => ({ value: y, label: y }))]);
-    fill('recordEvent', [{ value: 'all', label: 'All events' }, ...EVENTS.map(e => ({ value: e, label: e }))]);
-    $('singleEvent').innerHTML = EVENTS.map(e => `<option>${safe(e)}</option>`).join('');
-    $('singleDate').value = new Date().toISOString().slice(0, 10);
-  }
+ // find header
+ let di=-1,ei=-1,ni=-1,headerIdx=-1;
+ for(let i=0;i<Math.min(rows.length,25);i++){
+   const h=rows[i].map(norm);
+   di=h.findIndex(x=>['servicedate','date','week'].includes(x));
+   ei=h.findIndex(x=>['event','servicetype'].includes(x));
+   ni=h.findIndex(x=>['headcount','attendance','numberattending','count'].includes(x));
+   if(di>=0&&ei>=0&&ni>=0){headerIdx=i;break}
+ }
+ if(headerIdx<0) throw new Error('No Service Date / Event / Headcount columns found in CSV.');
 
-  // ---------- Main dashboard render ----------
-  function render() {
-    if (!DATA.length) {
-      $('metrics').innerHTML = '<div class="panel empty">No attendance records are available yet.</div>';
-      return;
-    }
-    const D = enriched();
-    const A = +$('yearA').value;
-    const B = +$('yearB').value;
-    const byYear = y => D.filter(r => r.y === y);
-    const regular = y => byYear(y).filter(isRegular);
-    const special = y => byYear(y).filter(r => !isRegular(r));
+ const records=[],errors=[];
+ for(let i=headerIdx+1;i<rows.length;i++){
+   const r=rows[i];
+   if(!r[di]&&!r[ei]&&!r[ni])continue;
+   try{
+     const date=dateFromCell(r[di],null);
+     const event=String(r[ei]||'').trim();
+     const headcount=Number(r[ni]);
+     if(!event)throw new Error('Missing event');
+     if(!Number.isInteger(headcount)||headcount<0)throw new Error('Bad headcount');
+     records.push({date,event,headcount});
+   }catch(e){errors.push(`Row ${i+1}: ${e.message}`)}
+ }
+ if(errors.length)console.warn('CSV warnings:',errors);
+ if(!records.length)throw new Error('No valid records found in CSV.');
 
-    const kpis = [
-      ['Average per regular service', average(regular(A).map(r => r.headcount)), average(regular(B).map(r => r.headcount))],
-      ['Total attendance', total(byYear(A).map(r => r.headcount)), total(byYear(B).map(r => r.headcount))],
-      ['Regular services held', regular(A).length, regular(B).length],
-      ['Special-event attendance', total(special(A).map(r => r.headcount)), total(special(B).map(r => r.headcount))]
-    ];
-    $('metrics').innerHTML = kpis.map(k => `<div class="panel metric"><small>${k[0]} · ${A}</small><strong>${number(k[1])}</strong><span>${change(k[1], k[2])} <span style="color:#879199">vs ${B}: ${number(k[2])}</span></span></div>`).join('');
-    $('legendA').textContent = A;
-    $('legendB').textContent = B;
+ DATA=records;
+ EVENTS=[...new Set(records.map(r=>r.event))].sort();
+ $('loadStatus').textContent=`${DATA.length.toLocaleString()} records loaded · Updated ${new Date().toLocaleString()}`;
+ populateFilters();render();renderRecords();
+}
 
-    const monthly = y => MONTHS.map((_, i) => average(regular(y).filter(r => r.m === i + 1).map(r => r.headcount)));
-    $('monthlyChart').innerHTML = svgLine([
-      { values: monthly(B), color: '#c59a55' },
-      { values: monthly(A), color: '#315f79' }
-    ], MONTHS);
+// ---------- filter population ----------
+function populateFilters(){
+ const years=[...new Set(enriched().map(r=>r.y))].sort((a,b)=>b-a);
+ const fill=(id,opts)=>$(id).innerHTML=opts.map(o=>`<option value="${safe(o.value)}">${safe(o.label)}</option>`).join('');
+ fill('yearA',years.map(y=>({value:y,label:y})));fill('yearB',years.map(y=>({value:y,label:y})));
+ if(years.length){$('yearA').value=years[0];$('yearB').value=years[1]||years[0]}
+ fill('monthPick',MONTHS.map((m,i)=>({value:i+1,label:m})));$('monthPick').value=String(new Date().getMonth()+1);
+ fill('recordYear',[{value:'all',label:'All years'},...years.map(y=>({value:y,label:y}))]);
+ fill('recordEvent',[{value:'all',label:'All events'},...EVENTS.map(e=>({value:e,label:e}))]);
+ $('singleEvent').innerHTML=EVENTS.map(e=>`<option>${safe(e)}</option>`).join('');
+ $('singleDate').value=new Date().toISOString().slice(0,10);
+}
 
-    const seasonRows = SEASONS.map((s, i) => {
-      const a = average(regular(A).filter(r => r.season === i).map(r => r.headcount));
-      const b = average(regular(B).filter(r => r.season === i).map(r => r.headcount));
-      return `<tr><td>${s}</td><td class="num">${number(a)}</td><td class="num">${number(b)}</td><td class="num">${change(a, b)}</td></tr>`;
-    }).join('');
-    $('seasonTable').innerHTML = `<table><thead><tr><th>Season</th><th class="num">${A}</th><th class="num">${B}</th><th class="num">Change</th></tr></thead><tbody>${seasonRows}</tbody></table>`;
+// ---------- dashboard render ----------
+function render(){
+ if(!DATA.length){$('metrics').innerHTML='<div class="panel empty">No attendance records available.</div>';return}
+ const D=enriched(),A=+$('yearA').value,B=+$('yearB').value,byYear=y=>D.filter(r=>r.y===y),regular=y=>byYear(y).filter(isRegular),special=y=>byYear(y).filter(r=>!isRegular(r));
+ const kpis=[
+  ['Average per regular service',average(regular(A).map(r=>r.headcount)),average(regular(B).map(r=>r.headcount))],
+  ['Total attendance',total(byYear(A).map(r=>r.headcount)),total(byYear(B).map(r=>r.headcount))],
+  ['Regular services held',regular(A).length,regular(B).length],
+  ['Special-event attendance',total(special(A).map(r=>r.headcount)),total(special(B).map(r=>r.headcount))]
+ ];
+ $('metrics').innerHTML=kpis.map(k=>`<div class="panel metric"><small>${k[0]} · ${A}</small><strong>${number(k[1])}</strong><span>${change(k[1],k[2])} <span style="color:#879199">vs ${B}: ${number(k[2])}</span></span></div>`).join('');
+ $('legendA').textContent=A;$('legendB').textContent=B;
+ const monthly=y=>MONTHS.map((_,i)=>average(regular(y).filter(r=>r.m===i+1).map(r=>r.headcount)));
+ $('monthlyChart').innerHTML=svgLine([{values:monthly(B),color:'#c59a55'},{values:monthly(A),color:'#315f79'}],MONTHS);
+ const seasonRows=SEASONS.map((s,i)=>{const a=average(regular(A).filter(r=>r.season===i).map(r=>r.headcount)),b=average(regular(B).filter(r=>r.season===i).map(r=>r.headcount));return `<tr><td>${s}</td><td class="num">${number(a)}</td><td class="num">${number(b)}</td><td class="num">${change(a,b)}</td></tr>`}).join('');
+ $('seasonTable').innerHTML=`<table><thead><tr><th>Season</th><th class="num">${A}</th><th class="num">${B}</th><th class="num">Change</th></tr></thead><tbody>${seasonRows}</tbody></table>`;
+ const month=+$('monthPick').value,weekly=[];
+ for(let w=1;w<=5;w++){const sumFor=y=>{const rows=byYear(y).filter(r=>r.m===month&&r.week===w);return rows.length?total(rows.map(r=>r.headcount)):null};const a=sumFor(A),b=sumFor(B);if(a!=null||b!=null)weekly.push(`<tr><td>Week ${w}</td><td class="num">${number(a)}</td><td class="num">${number(b)}</td><td class="num">${change(a,b)}</td></tr>`)}
+ $('weeklyTable').innerHTML=`<table><thead><tr><th>Week</th><th class="num">${A}</th><th class="num">${B}</th><th class="num">Change</th></tr></thead><tbody>${weekly.join('')||'<tr><td colspan="4">No services recorded for this month.</td></tr>'}</tbody></table>`;
+ const years=[...new Set(D.map(r=>r.y))].sort((a,b)=>a-b);$('yearChart').innerHTML=svgBars(years.map(y=>average(D.filter(r=>r.y===y&&isRegular(r)).map(r=>r.headcount))),years);
+}
 
-    const month = +$('monthPick').value;
-    const weekly = [];
-    for (let w = 1; w <= 5; w++) {
-      const sumFor = y => {
-        const rows = byYear(y).filter(r => r.m === month && r.week === w);
-        return rows.length ? total(rows.map(r => r.headcount)) : null;
-      };
-      const a = sumFor(A), b = sumFor(B);
-      if (a != null || b != null) weekly.push(`<tr><td>Week ${w}</td><td class="num">${number(a)}</td><td class="num">${number(b)}</td><td class="num">${change(a, b)}</td></tr>`);
-    }
-    $('weeklyTable').innerHTML = `<table><thead><tr><th>Week</th><th class="num">${A}</th><th class="num">${B}</th><th class="num">Change</th></tr></thead><tbody>${weekly.join('') || '<tr><td colspan="4">No services recorded for this month.</td></tr>'}</tbody></table>`;
+function renderRecords(){
+ const y=$('recordYear').value||'all',ev=$('recordEvent').value||'all',q=($('recordSearch').value||'').toLowerCase();
+ const rows=[...DATA].filter(r=>(y==='all'||parseDate(r.date).y===+y)&&(ev==='all'||r.event===ev)&&(r.date.includes(q)||r.event.toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+ $('recordsTable').innerHTML=rows.length?`<table><thead><tr><th>Service date</th><th>Event</th><th class="num">Headcount</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.date}</td><td>${safe(r.event)}</td><td class="num">${r.headcount}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No records match your search.</div>';
+}
 
-    const years = [...new Set(D.map(r => r.y))].sort((a, b) => a - b);
-    $('yearChart').innerHTML = svgBars(years.map(y => average(D.filter(r => r.y === y && isRegular(r)).map(r => r.headcount))), years);
-  }
+// ---------- single save (local only) ----------
+function saveSingle(){
+ const date=$('singleDate').value,event=$('singleEvent').value,headcount=Number($('singleCount').value);
+ if(!date||$('singleCount').value===''||!Number.isInteger(headcount)||headcount<0){$('singleMsg').textContent='Enter a service date and a whole-number headcount.';return}
+ const existing=DATA.find(r=>r.date===date&&r.event===event);
+ if(existing){$('singleMsg').textContent='A record for this date and event already exists. Bulk import allows approved overwrites.';return}
+ DATA.push({date,event,headcount});
+ if(!EVENTS.includes(event)){EVENTS.push(event);EVENTS.sort()}
+ $('singleMsg').textContent='Record added to this page (not saved to the CSV).';
+ $('singleCount').value='';
+ populateFilters();render();renderRecords();
+}
 
-  // ---------- Records table render ----------
-  function renderRecords() {
-    const y = $('recordYear').value || 'all';
-    const ev = $('recordEvent').value || 'all';
-    const q = ($('recordSearch').value || '').toLowerCase();
-    const rows = [...DATA].filter(r => {
-      const py = parseDate(r.date).y;
-      return (y === 'all' || py === +y) &&
-             (ev === 'all' || r.event === ev) &&
-             (r.date.includes(q) || r.event.toLowerCase().includes(q));
-    }).sort((a, b) => b.date.localeCompare(a.date));
-
-    $('recordsTable').innerHTML = rows.length
-      ? `<table><thead><tr><th>Service date</th><th>Event</th><th class="num">Headcount</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.date}</td><td>${safe(r.event)}</td><td class="num">${r.headcount}</td></tr>`).join('')}</tbody></table>`
-      : '<div class="empty">No records match your search.</div>';
-  }
-
-  // ---------- Single record save (simulated) ----------
-  function saveSingle() {
-    const date = $('singleDate').value;
-    const event = $('singleEvent').value;
-    const headcount = Number($('singleCount').value);
-    if (!date || $('singleCount').value === '' || !Number.isInteger(headcount) || headcount < 0) {
-      $('singleMsg').textContent = 'Enter a service date and a whole-number headcount.';
-      return;
-    }
-    // Check for existing record with same date + event
-    const existing = DATA.find(r => r.date === date && r.event === event);
-    if (existing) {
-      $('singleMsg').textContent = 'A record for this date and event already exists. Bulk import allows approved overwrites.';
-      return;
-    }
-    DATA.push({ date, event, headcount });
-    // Update EVENTS if new
-    if (!EVENTS.includes(event)) {
-      EVENTS.push(event);
-      EVENTS.sort();
-    }
-    $('singleMsg').textContent = 'Attendance record saved.';
-    $('singleCount').value = '';
-    // Refresh UI
-    populateFilters();
-    render();
-    renderRecords();
-    $('loadStatus').textContent = `${DATA.length.toLocaleString()} records loaded · Updated ${new Date().toLocaleString()}`;
-  }
-
-  // ---------- Normalisation for import ----------
-  function norm(s) {
-    return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  }
-
-  function dateFromCell(v, cell) {
-    if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
-    if (typeof v === 'number' && cell && cell.t === 'n') {
-      const d = XLSX.SSF.parse_date_code(v);
-      if (d) return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
-    }
-    const s = String(v || '').trim();
-    let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-    if (m) return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
-    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-    if (m) {
-      const day = +m[1], month = +m[2], year = +m[3];
-      if (day > 12) return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      if (month > 12) return `${year}-${String(day).padStart(2, '0')}-${String(month).padStart(2, '0')}`;
-      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    }
-    throw new Error('Unrecognised date: ' + s + '. Prefer YYYY-MM-DD.');
-  }
-
-  // ---------- CSV / XLSX upload & preview ----------
-  function validateUpload() {
-    const f = $('uploadFile').files[0];
-    if (!f) { $('uploadMsg').textContent = 'Choose a workbook first.'; return; }
-    if (typeof XLSX === 'undefined') {
-      $('uploadMsg').textContent = 'Spreadsheet reader did not load. Check whether your Workspace allows the SheetJS CDN.';
-      return;
-    }
-    UPLOAD_NAME = f.name;
-    $('validateBtn').disabled = true;
-    $('uploadMsg').textContent = 'Reading workbook…';
-
-    f.arrayBuffer().then(buf => {
-      const book = XLSX.read(buf, { type: 'array', cellDates: true });
-      let matrix = null, cols = null, sheetName = '';
-      for (const name of book.SheetNames) {
-        const rows = XLSX.utils.sheet_to_json(book.Sheets[name], { header: 1, defval: '' });
-        for (let i = 0; i < Math.min(rows.length, 25); i++) {
-          const h = rows[i].map(norm);
-          const di = h.findIndex(x => ['servicedate', 'date', 'week'].includes(x));
-          const ei = h.findIndex(x => ['event', 'servicetype'].includes(x));
-          const ni = h.findIndex(x => ['headcount', 'attendance', 'numberattending', 'count'].includes(x));
-          if (di >= 0 && ei >= 0 && ni >= 0) {
-            matrix = rows.slice(i + 1);
-            cols = { di, ei, ni };
-            sheetName = name;
-            break;
-          }
-        }
-        if (matrix) break;
-      }
-      if (!matrix) throw new Error('Could not find Service Date, Event and Headcount columns. Use the supplied migration/template format.');
-
-      const records = [], errors = [];
-      matrix.forEach((r, i) => {
-        if (!r[cols.di] && !r[cols.ei] && !r[cols.ni]) return;
-        try {
+// ---------- import helpers ----------
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function dateFromCell(v,cell){
+ if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
+ if(typeof v==='number'&&cell&&cell.t==='n'){const d=XLSX.SSF.parse_date_code(v);if(d)return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`}
+ const s=String(v||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+ m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m){const day=+m[1],month=+m[2],year=+m[3];if(day>12)return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;if(month>12)return `${year}-${String(day).padStart(2,'0')}-${String(month).padStart(2,'0')}`;return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
+ throw new Error('Unrecognised date: '+s+'. Prefer YYYY-MM-DD.');
+}
+function validateUpload(){
+ const f=$('uploadFile').files[0];if(!f){$('uploadMsg').textContent='Choose a workbook first.';return}
+ if(typeof XLSX==='undefined'){$('uploadMsg').textContent='Spreadsheet reader did not load.';return}
+ UPLOAD_NAME=f.name;$('validateBtn').disabled=true;$('uploadMsg').textContent='Reading workbook…';
+ f.arrayBuffer().then(buf=>{
+  const book=XLSX.read(buf,{type:'array',cellDates:true});let matrix=null,cols=null,sheetName='';
+  for(const name of book.SheetNames){const rows=XLSX.utils.sheet_to_json(book.Sheets[name],{header:1,defval:''});for(let i=0;i<Math.min(rows.length,25);i++){
+   const h=rows[i].map(norm),di=h.findIndex(x=>['servicedate','date','week'].includes(x)),ei=h.findIndex(x=>['event','servicetype'].includes(x)),ni=h.findIndex(x=>['headcount','attendance','numberattending','count'].includes(x));
+   if(di>=0&&ei>=0&&ni>=0){matrix=rows.slice(i+1);cols={di,ei,ni};sheetName=name;break}
+  }if(matrix)break}
+  if(!matrix)throw new Error('Could not find Service Date, Event and Headcount columns.');
+  const records=[],errors=[];
+  matrix.forEach((r,i)=>{if(!r[cols.di]&&!r[cols.ei]&&!r[cols.ni])return;try{const date=dateFromCell(r[cols.di],null),event=String(r[cols.ei]||'').trim(),headcount=Number(r[cols.ni]);if(!event)throw new Error('Missing event');if(!Number.isInteger(headcount)||headcount<0)throw new Error('Headcount must be a whole number ≥ 0');records.push({date,event,headcount})}catch(e){errors.push(`Row ${i+2}: ${e.message}`)}});
+  if(errors.length)throw new Error(errors.slice(0,8).join(' · '));
+  if(!records.length)throw new Error('No valid attendance records found.');
+  $('uploadMsg').textContent=`Found ${records.length} records in “${sheetName}”.`;
+  showImportPlan(buildPlan(records));
+ }).catch(e=>{$('uploadMsg').textContent=e.message;$('validateBtn').disabled=false});
+}
+function buildPlan(records){
+ const existing={};DATA.forEach(r=>{existing[r.date+'|'+r.event]=r});
+ const plan={total:records.length,newRecords:[],identical:[],conflicts:[]};
+ records.forEach(r=>{const key=r.date+'|'+r.event;const cur=existing[key];
+  if(!cur)plan.newRecords.push(r);
+  else if(cur.headcount===r.headcount)plan.identical.push(r);
+  else plan.conflicts.push({date:r.date,event:r.event,oldHeadcount:cur.headcount,newHeadcount:r.headcount});
+ });
+ return plan;
+}
+function showImportPlan(p){
+ IMPORT_PLAN=p;$('importReview').classList.remove('hide');
+ $('importSummary').innerHTML=`<span>${
