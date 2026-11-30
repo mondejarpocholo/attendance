@@ -102,6 +102,83 @@ try{const l=localStorage.getItem(LS);if(l){extra=JSON.parse(l)||{};init();render
 /* ===== GOOGLE SHEET LINK =====
 Paste your "Publish to web" CSV link between the quotes below.
 Leave it empty to use the built-in data only. */
+ 
+const SHEET_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ39bWsiEgk1g1bMpKe262KvTeZJVvn3MBTxOuXFGdaSw1DxOhFIAogd60SgO0OtxJ40i2VVYDMxgPV/pub?gid=401296746&single=true&output=csv";
+
+async function loadSheetData() {
+    try {
+
+        $("src").textContent = "Loading from Google Sheet...";
+
+        const response = await fetch(SHEET_CSV);
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch CSV");
+        }
+
+        const text = await response.text();
+
+        const rows = text
+            .split("\n")
+            .map(r => r.split(","))
+            .filter(r => r.length >= 4);
+
+        console.log(rows);
+
+        const out = [];
+
+        rows.slice(1).forEach(r => {
+
+            const date = (r[1] || "").trim();
+            const event = (r[2] || "").trim();
+            const headcount = parseInt(r[3],10);
+
+            if(!date || isNaN(headcount)) return;
+
+            let eventIndex = EV.indexOf(event);
+
+            if(eventIndex === -1){
+                EV.push(event);
+                eventIndex = EV.length - 1;
+            }
+
+            out.push([
+                date,
+                headcount,
+                eventIndex
+            ]);
+
+        });
+
+        if(out.length > 0){
+
+            BASE = out;
+
+            init();
+            render();
+
+            $("src").textContent =
+                `Live from Google Sheet · ${out.length} services`;
+
+        } else {
+
+            $("src").textContent =
+                "Sheet loaded but no valid records found.";
+
+        }
+
+    }
+    catch(err){
+
+        console.error(err);
+
+        $("src").textContent =
+            "Google Sheet connection failed.";
+
+    }
+}
+
+loadSheetData();
 
 const today=new Date();$("fd").value=today.toISOString().slice(0,10);
 </script></body></html>
