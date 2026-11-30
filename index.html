@@ -102,16 +102,6 @@ try{const l=localStorage.getItem(LS);if(l){extra=JSON.parse(l)||{};init();render
 /* ===== GOOGLE SHEET LINK =====
 Paste your "Publish to web" CSV link between the quotes below.
 Leave it empty to use the built-in data only. */
-const SHEET_CSV= "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ39bWsiEgk1g1bMpKe262KvTeZJVvn3MBTxOuXFGdaSw1DxOhFIAogd60SgO0OtxJ40i2VVYDMxgPV/pub?gid=401296746&single=true&output=csv" ;
-function csv(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==","){r.push(c);c=""}else if(ch=="\n"){r.push(c);rows.push(r);r=[];c=""}else if(ch!="\r")c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
-const p2=n=>String(n).padStart(2,"0");
-function pdt(s){s=(s||"").trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+"-"+p2(m[2])+"-"+p2(m[3]);m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return null;const a=+m[1],b=+m[2],y=+m[3];
- const dmy=[y,b,a],mdy=[y,a,b],ok=x=>x[1]>=1&&x[1]<=12&&x[2]>=1&&x[2]<=31,sun=x=>new Date(Date.UTC(x[0],x[1]-1,x[2])).getUTCDay()===0;
- let pick=a>12?dmy:b>12?mdy:(sun(dmy)||!sun(mdy))?dmy:mdy;return ok(pick)?pick[0]+"-"+p2(pick[1])+"-"+p2(pick[2]):null}
-if(SHEET_CSV){$("t2").style.display="none";$("src").textContent="Loading from Google Sheet…";
- fetch(SHEET_CSV).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=csv(t).slice(1),out=[];
-  rows.forEach(r=>{const d=pdt(r[1]),n=parseInt(r[3],10),e=(r[2]||"").trim();if(!d||isNaN(n))return;let k=EV.indexOf(e);if(k<0){EV.push(e||"Other");k=EV.length-1}out.push([d,n,k])});
-  if(!out.length)throw 0;BASE=out;const a=$("ya").value,b=$("yb").value;init();if([...$("ya").options].some(o=>o.value===a)){$("ya").value=a;$("yb").value=b}render();$("src").textContent="Live from Google Sheet · "+out.length+" services"})
- .catch(()=>{$("src").textContent="Couldn’t reach the Google Sheet, showing saved data."})}
+
 const today=new Date();$("fd").value=today.toISOString().slice(0,10);
 </script></body></html>
