@@ -1,95 +1,290 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Transform Church Dashboard</title>
+<title>Transform Church Attendance Dashboard</title>
 
 <style>
-
-body{
-font-family:Arial,sans-serif;
-margin:0;
-background:#f4f6f8;
+* {
+    box-sizing: border-box;
 }
 
-header{
-background:#215ea8;
-color:white;
-padding:20px;
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #222;
 }
 
-.container{
-max-width:1200px;
-margin:auto;
-padding:20px;
+header {
+    background: #215ea8;
+    color: white;
+    padding: 20px;
 }
 
-.cards{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-gap:15px;
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
 }
 
-.card{
-background:white;
-padding:20px;
-border-radius:12px;
-box-shadow:0 2px 6px rgba(0,0,0,.08);
+.status {
+    margin-bottom: 20px;
+    padding: 12px;
+    background: white;
+    border-radius: 8px;
+    font-weight: bold;
 }
 
-.value{
-font-size:34px;
-font-weight:bold;
-color:#215ea8;
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 16px;
+    margin-bottom: 30px;
 }
 
-table{
-width:100%;
-background:white;
-border-collapse:collapse;
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
 }
 
-th,td{
-padding:10px;
-border:1px solid #ddd;
-text-align:left;
+.card-title {
+    color: #666;
+    margin-bottom: 10px;
 }
 
-th{
-background:#215ea8;
-color:white;
+.card-value {
+    font-size: 32px;
+    font-weight: bold;
+    color: #215ea8;
 }
 
-.status{
-margin:15px 0;
-font-weight:bold;
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
 }
 
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+}
+
+th {
+    background: #215ea8;
+    color: white;
+}
+
+.section {
+    margin-top: 30px;
+}
+
+.section h2 {
+    margin-bottom: 10px;
+}
 </style>
-
 </head>
 
 <body>
 
 <header>
-<h1>Transform Church Attendance Dashboard</h1>
+    <h1>⛪ Transform Church Attendance Dashboard</h1>
 </header>
 
 <div class="container">
 
-<div class="status" id="status">
+<div id="status" class="status">
 Loading Google Sheet...
 </div>
 
 <div class="cards">
 
 <div class="card">
-<div>Total Attendance</div>
-<div class="value" id="total">-</div>
+<div class="card-title">Total Attendance</div>
+<div id="total" class="card-value">-</div>
 </div>
 
 <div class="card">
-<div>Average Attendance</div>
-<div class="value" id="average">-</div
+<div class="card-title">Average Attendance</div>
+<div id="average" class="card-value">-</div>
+</div>
+
+<div class="card">
+<div class="card-title">Highest Attendance</div>
+<div id="highest" class="card-value">-</div>
+</div>
+
+<div class="card">
+<div class="card-title">Total Services</div>
+<div id="services" class="card-value">-</div>
+</div>
+
+</div>
+
+<div class="section">
+    <h2>Attendance By Year</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Year</th>
+                <th>Total Attendance</th>
+                <th>Services</th>
+                <th>Average</th>
+            </tr>
+        </thead>
+        <tbody id="yearTable"></tbody>
+    </table>
+</div>
+
+<div class="section">
+    <h2>Recent Services</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Event</th>
+                <th>Attendance</th>
+            </tr>
+        </thead>
+        <tbody id="recentTable"></tbody>
+    </table>
+</div>
+
+</div>
+
+<script>
+
+const CSV_URL =
+"https://docs.google.com/spreadsheets/d/e/2PACX-1vQ39bWsiEgk1g1bMpKe262KvTeZJVvn3MBTxOuXFGdaSw1DxOhFIAogd60SgO0OtxJ40i2VVYDMxgPV/pub?gid=401296746&single=true&output=csv";
+
+function parseCSV(text) {
+    return text
+        .trim()
+        .split("\n")
+        .map(row => row.split(","));
+}
+
+async function loadData() {
+
+    try {
+
+        const response = await fetch(CSV_URL);
+        const csvText = await response.text();
+
+        const rows = parseCSV(csvText);
+
+        const records = [];
+
+        rows.slice(1).forEach(row => {
+
+            const serviceDate = row[1];
+            const event = row[2];
+            const headcount = parseInt(row[3]);
+
+            if (!serviceDate || isNaN(headcount)) return;
+
+            records.push({
+                date: serviceDate,
+                event: event,
+                attendance: headcount
+            });
+
+        });
+
+        document.getElementById("status").innerHTML =
+            `✅ Connected to Google Sheet • ${records.length} services loaded`;
+
+        const totalAttendance =
+            records.reduce((sum,r) => sum + r.attendance, 0);
+
+        const averageAttendance =
+            Math.round(totalAttendance / records.length);
+
+        const highestAttendance =
+            Math.max(...records.map(r => r.attendance));
+
+        document.getElementById("total").textContent =
+            totalAttendance.toLocaleString();
+
+        document.getElementById("average").textContent =
+            averageAttendance.toLocaleString();
+
+        document.getElementById("highest").textContent =
+            highestAttendance.toLocaleString();
+
+        document.getElementById("services").textContent =
+            records.length.toLocaleString();
+
+        const yearly = {};
+
+        records.forEach(record => {
+
+            const yearMatch =
+                record.date.match(/20\d\d/);
+
+            if (!yearMatch) return;
+
+            const year = yearMatch[0];
+
+            if (!yearly[year]) {
+                yearly[year] = {
+                    total: 0,
+                    services: 0
+                };
+            }
+
+            yearly[year].total += record.attendance;
+            yearly[year].services += 1;
+
+        });
+
+        document.getElementById("yearTable").innerHTML =
+            Object.keys(yearly)
+            .sort((a,b)=>b-a)
+            .map(year => `
+            <tr>
+                <td>${year}</td>
+                <td>${yearly[year].total}</td>
+                <td>${yearly[year].services}</td>
+                <td>${Math.round(yearly[year].total / yearly[year].services)}</td>
+            </tr>
+            `)
+            .join("");
+
+        document.getElementById("recentTable").innerHTML =
+            records
+            .slice()
+            .reverse()
+            .slice(0,20)
+            .map(record => `
+            <tr>
+                <td>${record.date}</td>
+                <td>${record.event}</td>
+                <td>${record.attendance}</td>
+            </tr>
+            `)
+            .join("");
+
+    } catch(error) {
+
+        console.error(error);
+
+        document.getElementById("status").innerHTML =
+            "❌ Could not load Google Sheet";
+
+    }
+
+}
+
+loadData();
+
+</script>
+
+</body>
+</html>
