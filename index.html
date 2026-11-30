@@ -99,45 +99,121 @@ $("sv").onclick=async()=>{const d=$("fd").value,n=parseInt($("fn").value,10);if(
 $("rc").onclick=async e=>{const d=e.target.dataset&&e.target.dataset.d;if(d){await remove(d);render()}};
 init();render();
 try{const l=localStorage.getItem(LS);if(l){extra=JSON.parse(l)||{};init();render()}}catch(e){}
-/* ===== GOOGLE SHEET LINK =====
-Paste your "Publish to web" CSV link between the quotes below.
-Leave it empty to use the built-in data only. */
- 
-const SHEET_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ39bWsiEgk1g1bMpKe262KvTeZJVvn3MBTxOuXFGdaSw1DxOhFIAogd60SgO0OtxJ40i2VVYDMxgPV/pub?gid=401296746&single=true&output=csv";
+/* ===== GOOGLE SHEET LINK ===== */
 
-async function loadSheetData() {
-    try {
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ39bWsiEgk1g1bMpKe262KvTeZJVvn3MBTxOuXFGdaSw1DxOhFIAogd60SgO0OtxJ40i2VVYDMxgPV/pub?gid=401296746&single=true&output=csv";
+
+function csv(text) {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let quoted = false;
+
+    for(let i = 0; i < text.length; i++) {
+
+        const ch = text[i];
+
+        if(quoted) {
+
+            if(ch === '"') {
+
+                if(text[i + 1] === '"') {
+                    cell += '"';
+                    i++;
+                } else {
+                    quoted = false;
+                }
+
+            } else {
+                cell += ch;
+            }
+
+        } else {
+
+            if(ch === '"') {
+                quoted = true;
+            }
+            else if(ch === ",") {
+                row.push(cell);
+                cell = "";
+            }
+            else if(ch === "\n") {
+                row.push(cell);
+                rows.push(row);
+                row = [];
+                cell = "";
+            }
+            else if(ch !== "\r") {
+                cell += ch;
+            }
+
+        }
+
+    }
+
+    if(cell || row.length) {
+        row.push(cell);
+        rows.push(row);
+    }
+
+    return rows;
+}
+
+function normalizeDate(rawDate){
+
+    rawDate = (rawDate || "").trim();
+
+    if(!rawDate) return null;
+
+    if(rawDate.match(/^\d{4}-\d{2}-\d{2}$/)){
+        return rawDate;
+    }
+
+    const parts = rawDate.split("/");
+
+    if(parts.length === 3){
+
+        const month = parts[0].padStart(2,"0");
+        const day = parts[1].padStart(2,"0");
+        const year = parts[2];
+
+        return `${year}-${month}-${day}`;
+    }
+
+    return null;
+}
+
+async function loadGoogleSheet(){
+
+    try{
 
         $("src").textContent = "Loading from Google Sheet...";
 
         const response = await fetch(SHEET_CSV);
 
-        if (!response.ok) {
-            throw new Error("Failed to fetch CSV");
+        if(!response.ok){
+            throw new Error("Sheet fetch failed");
         }
 
         const text = await response.text();
 
-        const rows = text
-            .split("\n")
-            .map(r => r.split(","))
-            .filter(r => r.length >= 4);
-
-        console.log(rows);
+        const rows = csv(text);
 
         const out = [];
 
         rows.slice(1).forEach(r => {
 
-            const date = (r[1] || "").trim();
+            const date = normalizeDate(r[1]);
             const event = (r[2] || "").trim();
             const headcount = parseInt(r[3],10);
 
-            if(!date || isNaN(headcount)) return;
+            if(!date || isNaN(headcount)){
+                return;
+            }
 
             let eventIndex = EV.indexOf(event);
 
-            if(eventIndex === -1){
+            if(eventIndex < 0){
                 EV.push(event);
                 eventIndex = EV.length - 1;
             }
@@ -150,22 +226,20 @@ async function loadSheetData() {
 
         });
 
-        if(out.length > 0){
-
-            BASE = out;
-
-            init();
-            render();
-
-            $("src").textContent =
-                `Live from Google Sheet · ${out.length} services`;
-
-        } else {
-
-            $("src").textContent =
-                "Sheet loaded but no valid records found.";
-
+        if(!out.length){
+            throw new Error("No attendance records found");
         }
+
+        BASE = out;
+
+        init();
+        render();
+
+        $("src").textContent =
+            `Live from Google Sheet · ${out.length} services`;
+
+        console.log("Loaded services:", out.length);
+        console.log("Sample rows:", out.slice(0,5));
 
     }
     catch(err){
@@ -176,9 +250,7 @@ async function loadSheetData() {
             "Google Sheet connection failed.";
 
     }
+
 }
 
-loadSheetData();
-
-const today=new Date();$("fd").value=today.toISOString().slice(0,10);
-</script></body></html>
+loadGoogleSheet();
