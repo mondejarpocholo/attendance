@@ -1,290 +1,338 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Transform Church Attendance Dashboard</title>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f4f6f8;
-    color: #222;
-}
-
-header {
-    background: #215ea8;
-    color: white;
-    padding: 20px;
-}
-
-.container {
-    max-width: 1200px;
-    margin: auto;
-    padding: 20px;
-}
-
-.status {
-    margin-bottom: 20px;
-    padding: 12px;
-    background: white;
-    border-radius: 8px;
-    font-weight: bold;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
-    gap: 16px;
-    margin-bottom: 30px;
-}
-
-.card {
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 2px 6px rgba(0,0,0,.08);
-}
-
-.card-title {
-    color: #666;
-    margin-bottom: 10px;
-}
-
-.card-value {
-    font-size: 32px;
-    font-weight: bold;
-    color: #215ea8;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-}
-
-th, td {
-    border: 1px solid #ddd;
-    padding: 10px;
-}
-
-th {
-    background: #215ea8;
-    color: white;
-}
-
-.section {
-    margin-top: 30px;
-}
-
-.section h2 {
-    margin-bottom: 10px;
-}
-</style>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transform Church | Attendance (Preview)</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root{--navy:#142b3b;--navy2:#1e4053;--gold:#c59a55;--paper:#f5f4ef;--white:#fff;--ink:#1e2932;--muted:#697783;--line:#e4e6e3;--green:#24764c;--red:#b43b3b;--shadow:0 12px 36px rgba(23,43,57,.07)}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .top{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;padding:28px max(22px,calc((100% - 1180px)/2));}
+    .brand{display:flex;align-items:center;gap:13px}.mark{width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:23px}
+    .eyebrow{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#d8bd91;font-weight:700}.top h1{font-size:25px;line-height:1.15;margin:3px 0 4px;font-weight:700}.top p{margin:0;color:#d8e0e4;font-size:13px}
+    main{max-width:1180px;margin:0 auto;padding:24px 22px 48px}.toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+    .tabs{display:flex;gap:6px;background:#e9e9e3;padding:5px;border-radius:12px}.tabs button{border:0;background:transparent;color:#52616a;padding:9px 15px;border-radius:9px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}.tabs button.active{background:white;color:var(--navy);box-shadow:0 2px 8px #172b3912}
+    .status{font-size:12px;color:var(--muted)}.btn{border:0;border-radius:9px;background:var(--navy);color:#fff;padding:10px 15px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}.btn.secondary{background:white;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .filters{display:flex;gap:10px;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:11px;font-weight:650}.field select,.field input{min-width:118px;border:1px solid var(--line);background:white;border-radius:8px;padding:9px 10px;color:var(--ink);font:inherit;font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:15px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:var(--shadow);margin-bottom:15px}.metric small{display:block;color:var(--muted);font-size:11px;font-weight:650}.metric strong{display:block;font-size:29px;letter-spacing:-.04em;margin:4px 0}.metric span{font-size:11px;color:var(--muted)}
+    .section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.section-head h2,.panel h2{font-size:15px;margin:0;font-weight:750;color:var(--navy)}.section-head p{font-size:11px;color:var(--muted);margin:3px 0 0}
+    .charts{display:grid;grid-template-columns:1.25fr .75fr;gap:15px}.chart{width:100%;height:auto;display:block}.legend{font-size:11px;color:var(--muted);display:flex;gap:14px;margin-top:8px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 9px;border-bottom:1px solid #edf0ed;text-align:left;white-space:nowrap}th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:750}td.num,th.num{text-align:right}.pill{display:inline-block;background:#f1f4f2;color:#4d5b63;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:700}
+    .empty{padding:25px;text-align:center;color:var(--muted);font-size:13px}.hide{display:none!important}.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.drop{border:1.5px dashed #cbd3d2;border-radius:12px;padding:20px;background:#fbfcfa}.drop input{max-width:100%;margin:8px 0}.note{font-size:12px;color:var(--muted)}.good{color:var(--green)}.warn{color:#94601d}.bad{color:var(--red)}.summary{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.summary span{background:#f3f5f3;border-radius:8px;padding:7px 10px;font-size:12px}.rowform{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.rowform .field input,.rowform .field select{min-width:150px}.msg{font-size:12px;margin-top:10px;color:var(--muted)}.footer{color:#879199;font-size:11px;text-align:center;padding:15px}
+    @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.charts,.admin-grid{grid-template-columns:1fr}.top{padding:23px 20px}main{padding:18px 14px 36px}}
+    @media(max-width:430px){.grid{gap:8px}.panel{padding:14px}.metric strong{font-size:25px}.tabs button{padding:8px 10px}.top h1{font-size:22px}}
+  </style>
 </head>
-
 <body>
-
-<header>
-    <h1>⛪ Transform Church Attendance Dashboard</h1>
+<header class="top">
+  <div class="brand">
+    <div class="mark">✝</div>
+    <div><div class="eyebrow">Transform Church</div><h1>Weekly Attendance</h1><p>Attendance insights, service records and year-on-year trends</p></div>
+  </div>
 </header>
+<main>
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="active" id="tabDash" onclick="showTab('dash')">Dashboard</button>
+      <button id="tabRecords" onclick="showTab('records')">Service records</button>
+      <button id="tabAdmin" class="hide" onclick="showTab('admin')">Admin tools</button>
+    </div>
+    <div class="rowform">
+      <span class="status" id="loadStatus">Connecting to attendance database…</span>
+      <button class="btn secondary" onclick="loadData()">Refresh</button>
+    </div>
+  </div>
 
-<div class="container">
+  <section id="viewDash">
+    <div class="panel">
+      <div class="section-head"><div><h2>Compare attendance by year</h2><p>Regular Sunday services are compared separately from special events</p></div>
+        <div class="filters"><label class="field">Year A<select id="yearA" onchange="render()"></select></label><label class="field">Compare with<select id="yearB" onchange="render()"></select></label></div>
+      </div>
+    </div>
+    <div class="grid" id="metrics"></div>
+    <div class="charts">
+      <div class="panel"><div class="section-head"><div><h2>Monthly average · regular services</h2><p>Average headcount for each month</p></div></div><div id="monthlyChart"></div><div class="legend"><span><i class="dot" style="background:#c59a55"></i><span id="legendB"></span></span><span><i class="dot" style="background:#315f79"></i><span id="legendA"></span></span></div></div>
+      <div class="panel"><div class="section-head"><div><h2>Seasonal average</h2><p>Regular services by season</p></div></div><div id="seasonTable" class="table-wrap"></div></div>
+    </div>
+    <div class="panel">
+      <div class="section-head"><div><h2>Sunday by Sunday</h2><p>Compare weekly totals within a selected month</p></div><label class="field">Month<select id="monthPick" onchange="render()"></select></label></div>
+      <div class="table-wrap" id="weeklyTable"></div>
+    </div>
+    <div class="panel">
+      <div class="section-head"><div><h2>Average regular attendance · all years</h2><p>Yearly average, excluding special events</p></div></div>
+      <div id="yearChart"></div>
+    </div>
+  </section>
 
-<div id="status" class="status">
-Loading Google Sheet...
-</div>
+  <section id="viewRecords" class="hide">
+    <div class="panel">
+      <div class="section-head"><div><h2>Service records</h2><p>Search and review the attendance history</p></div>
+        <div class="filters"><label class="field">Year<select id="recordYear" onchange="renderRecords()"></select></label><label class="field">Event<select id="recordEvent" onchange="renderRecords()"></select></label></div>
+      </div>
+      <label class="field">Search records<input id="recordSearch" placeholder="Search date or event…" oninput="renderRecords()"></label>
+      <div class="table-wrap" id="recordsTable"></div>
+    </div>
+  </section>
 
-<div class="cards">
-
-<div class="card">
-<div class="card-title">Total Attendance</div>
-<div id="total" class="card-value">-</div>
-</div>
-
-<div class="card">
-<div class="card-title">Average Attendance</div>
-<div id="average" class="card-value">-</div>
-</div>
-
-<div class="card">
-<div class="card-title">Highest Attendance</div>
-<div id="highest" class="card-value">-</div>
-</div>
-
-<div class="card">
-<div class="card-title">Total Services</div>
-<div id="services" class="card-value">-</div>
-</div>
-
-</div>
-
-<div class="section">
-    <h2>Attendance By Year</h2>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Year</th>
-                <th>Total Attendance</th>
-                <th>Services</th>
-                <th>Average</th>
-            </tr>
-        </thead>
-        <tbody id="yearTable"></tbody>
-    </table>
-</div>
-
-<div class="section">
-    <h2>Recent Services</h2>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Event</th>
-                <th>Attendance</th>
-            </tr>
-        </thead>
-        <tbody id="recentTable"></tbody>
-    </table>
-</div>
-
-</div>
+  <section id="viewAdmin" class="hide">
+    <div class="admin-grid">
+      <div class="panel">
+        <h2>Record a service</h2>
+        <p class="note">Single entries are administrator-only. Existing date and event combinations are protected from accidental overwrite.</p>
+        <div class="rowform">
+          <label class="field">Service date<input id="singleDate" type="date"></label>
+          <label class="field">Event<select id="singleEvent"></select></label>
+          <label class="field">Headcount<input id="singleCount" type="number" min="0" step="1" inputmode="numeric"></label>
+          <button class="btn" onclick="saveSingle()">Save record</button>
+        </div>
+        <div class="msg" id="singleMsg" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <h2>Bulk upload attendance</h2>
+        <p class="note">Upload .xlsx, .xls or .csv. Required columns: Service Date, Event, Headcount. Existing conflicting values are never changed unless you approve them below.</p>
+        <div class="drop">
+          <strong>Choose attendance workbook</strong><br>
+          <input type="file" id="uploadFile" accept=".xlsx,.xls,.csv"><br>
+          <button class="btn" id="validateBtn" onclick="validateUpload()">Validate and preview</button>
+          <div class="msg" id="uploadMsg" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+    <div id="importReview" class="panel hide">
+      <div class="section-head"><div><h2>Review import</h2><p>Check the rows before committing changes</p></div></div>
+      <div id="importSummary" class="summary"></div>
+      <h3 style="font-size:13px">Conflicting records · select updates to approve</h3>
+      <p class="note">Unchecked conflicts will remain unchanged in the database.</p>
+      <div class="table-wrap" id="conflictTable"></div>
+      <h3 style="font-size:13px;margin-top:20px">New records</h3>
+      <div class="table-wrap" id="newTable"></div>
+      <button class="btn" id="commitBtn" onclick="commitImport()">Confirm selected import</button>
+      <div class="msg" id="commitMsg" aria-live="polite"></div>
+    </div>
+  </section>
+  <div class="footer">Transform Church · Internal attendance portal</div>
+</main>
 
 <script>
-
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SEASONS=['Summer','Autumn','Winter','Spring'];
+let DATA=[], EVENTS=[], IS_ADMIN=false, IMPORT_PLAN=null, UPLOAD_NAME='';
+const $=id=>document.getElementById(id);
+const average=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+const total=a=>a.reduce((s,v)=>s+v,0);
+const number=v=>v==null?'—':Math.round(v).toLocaleString();
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function isRegular(r){return r.event==='Sunday Church Service'}
+function parseDate(s){const [y,m,d]=s.split('-').map(Number);return {y,m,d,dt:new Date(Date.UTC(y,m-1,d))}}
+function enriched(){return DATA.map(r=>{const p=parseDate(r.date);return {...r,...p,week:Math.ceil(p.d/7),season:Math.floor((p.m%12)/3)}})}
+function change(a,b){if(a==null||b==null||b===0)return '—';const d=a-b,p=d/b*100;return `<span class="${d>=0?'good':'bad'}">${d>=0?'▲':'▼'} ${Math.abs(Math.round(d))} (${Math.abs(p).toFixed(0)}%)</span>`}
+function svgLine(series,labels){
+ const W=640,H=230,L=38,R=12,T=12,B=28,vals=series.flatMap(s=>s.values).filter(v=>v!=null),max=Math.max(10,Math.ceil(Math.max(...vals,0)/20)*20);
+ const x=i=>L+i*(W-L-R)/(labels.length-1),y=v=>T+(H-T-B)*(1-v/max);let out=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly attendance trend">`;
+ for(let k=0;k<=4;k++){let v=max*k/4;out+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e7ebe8"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end" fill="#78858c" font-size="10">${Math.round(v)}</text>`}
+ labels.forEach((l,i)=>out+=`<text x="${x(i)}" y="${H-7}" text-anchor="middle" fill="#78858c" font-size="10">${l}</text>`);
+ series.forEach(s=>{let d='',pen=false;s.values.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true});out+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;s.values.forEach((v,i)=>{if(v!=null)out+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${s.color}"/>`})});
+ return out+'</svg>';
+}
+function svgBars(values,labels){
+ const W=640,H=205,L=38,R=8,T=15,B=28,max=Math.max(20,Math.ceil(Math.max(...values.filter(v=>v!=null),0)/20)*20),bw=(W-L-R)/Math.max(1,values.length);
+ let out=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Average attendance by year">`;
+ for(let k=0;k<=4;k++){const v=max*k/4,yy=T+(H-T-B)*(1-v/max);out+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#e7ebe8"/><text x="${L-7}" y="${yy+4}" text-anchor="end" fill="#78858c" font-size="10">${Math.round(v)}</text>`}
+ values.forEach((v,i)=>{if(v==null)return;const h=(H-T-B)*v/max,xx=L+i*bw+bw*.2;out+=`<rect x="${xx}" y="${H-B-h}" width="${bw*.6}" height="${h}" rx="4" fill="#315f79"/><text x="${xx+bw*.3}" y="${H-B-h-5}" text-anchor="middle" fill="#53636d" font-size="10">${Math.round(v)}</text>`});
+ labels.forEach((l,i)=>out+=`<text x="${L+i*bw+bw/2}" y="${H-7}" text-anchor="middle" fill="#78858c" font-size="10">${l}</text>`);
+ return out+'</svg>';
+}
+function showTab(name){
+ ['dash','records','admin'].forEach(v=>{$('view'+v[0].toUpperCase()+v.slice(1)).classList.toggle('hide',v!==name);$('tab'+v[0].toUpperCase()+v.slice(1)).classList.toggle('active',v===name)});
+ if(name==='records')renderRecords();
+}
+function loadData(){
+ $('loadStatus').textContent='Loading records…';
+ google.script.run.withSuccessHandler(payload=>{
+   DATA=payload.rows||[];EVENTS=payload.events||[];IS_ADMIN=!!payload.isAdmin;
+   $('tabAdmin').classList.toggle('hide',!IS_ADMIN);
+   populateFilters();render();$('loadStatus').textContent=`${DATA.length.toLocaleString()} records · Updated ${new Date(payload.refreshedAt).toLocaleString()}`;
+ }).withFailureHandler(e=>{$('loadStatus').textContent=e.message||'Could not load attendance data';}).getPortalData();
+}
+function populateFilters(){
+ const years=[...new Set(enriched().map(r=>r.y))].sort((a,b)=>b-a);
+ const fill=(id,opts)=>$(id).innerHTML=opts.map(o=>`<option value="${safe(o.value)}">${safe(o.label)}</option>`).join('');
+ fill('yearA',years.map(y=>({value:y,label:y})));fill('yearB',years.map(y=>({value:y,label:y})));
+ if(years.length){$('yearA').value=years[0];$('yearB').value=years[1]||years[0]}
+ fill('monthPick',MONTHS.map((m,i)=>({value:i+1,label:m})));$('monthPick').value=String(new Date().getMonth()+1);
+ fill('recordYear',[{value:'all',label:'All years'},...years.map(y=>({value:y,label:y}))]);
+ fill('recordEvent',[{value:'all',label:'All events'},...EVENTS.map(e=>({value:e,label:e}))]);
+ $('singleEvent').innerHTML=EVENTS.map(e=>`<option>${safe(e)}</option>`).join('');
+ $('singleDate').value=new Date().toISOString().slice(0,10);
+}
+function render(){
+ if(!DATA.length){$('metrics').innerHTML='<div class="panel empty">No attendance records are available yet.</div>';return}
+ const D=enriched(),A=+$('yearA').value,B=+$('yearB').value,byYear=y=>D.filter(r=>r.y===y),regular=y=>byYear(y).filter(isRegular),special=y=>byYear(y).filter(r=>!isRegular(r));
+ const kpis=[
+  ['Average per regular service',average(regular(A).map(r=>r.headcount)),average(regular(B).map(r=>r.headcount))],
+  ['Total attendance',total(byYear(A).map(r=>r.headcount)),total(byYear(B).map(r=>r.headcount))],
+  ['Regular services held',regular(A).length,regular(B).length],
+  ['Special-event attendance',total(special(A).map(r=>r.headcount)),total(special(B).map(r=>r.headcount))]
+ ];
+ $('metrics').innerHTML=kpis.map(k=>`<div class="panel metric"><small>${k[0]} · ${A}</small><strong>${number(k[1])}</strong><span>${change(k[1],k[2])} <span style="color:#879199">vs ${B}: ${number(k[2])}</span></span></div>`).join('');
+ $('legendA').textContent=A;$('legendB').textContent=B;
+ const monthly=y=>MONTHS.map((_,i)=>average(regular(y).filter(r=>r.m===i+1).map(r=>r.headcount)));
+ $('monthlyChart').innerHTML=svgLine([{values:monthly(B),color:'#c59a55'},{values:monthly(A),color:'#315f79'}],MONTHS);
+ const seasonRows=SEASONS.map((s,i)=>{const a=average(regular(A).filter(r=>r.season===i).map(r=>r.headcount)),b=average(regular(B).filter(r=>r.season===i).map(r=>r.headcount));return `<tr><td>${s}</td><td class="num">${number(a)}</td><td class="num">${number(b)}</td><td class="num">${change(a,b)}</td></tr>`}).join('');
+ $('seasonTable').innerHTML=`<table><thead><tr><th>Season</th><th class="num">${A}</th><th class="num">${B}</th><th class="num">Change</th></tr></thead><tbody>${seasonRows}</tbody></table>`;
+ const month=+$('monthPick').value,weekly=[];
+ for(let w=1;w<=5;w++){const sumFor=y=>{const rows=byYear(y).filter(r=>r.m===month&&r.week===w);return rows.length?total(rows.map(r=>r.headcount)):null};const a=sumFor(A),b=sumFor(B);if(a!=null||b!=null)weekly.push(`<tr><td>Week ${w}</td><td class="num">${number(a)}</td><td class="num">${number(b)}</td><td class="num">${change(a,b)}</td></tr>`)}
+ $('weeklyTable').innerHTML=`<table><thead><tr><th>Week</th><th class="num">${A}</th><th class="num">${B}</th><th class="num">Change</th></tr></thead><tbody>${weekly.join('')||'<tr><td colspan="4">No services recorded for this month.</td></tr>'}</tbody></table>`;
+ const years=[...new Set(D.map(r=>r.y))].sort((a,b)=>a-b);$('yearChart').innerHTML=svgBars(years.map(y=>average(D.filter(r=>r.y===y&&isRegular(r)).map(r=>r.headcount))),years);
+}
+function renderRecords(){
+ const y=$('recordYear').value||'all',ev=$('recordEvent').value||'all',q=($('recordSearch').value||'').toLowerCase();
+ const rows=[...DATA].filter(r=>(y==='all'||parseDate(r.date).y===+y)&&(ev==='all'||r.event===ev)&&(r.date.includes(q)||r.event.toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+ $('recordsTable').innerHTML=rows.length?`<table><thead><tr><th>Service date</th><th>Event</th><th class="num">Headcount</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.date}</td><td>${safe(r.event)}</td><td class="num">${r.headcount}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No records match your search.</div>';
+}
+function saveSingle(){
+ const date=$('singleDate').value,event=$('singleEvent').value,headcount=Number($('singleCount').value);
+ if(!date||$('singleCount').value===''||!Number.isInteger(headcount)||headcount<0){$('singleMsg').textContent='Enter a service date and a whole-number headcount.';return}
+ $('singleMsg').textContent='Saving…';
+ google.script.run.withSuccessHandler(()=>{$('singleMsg').textContent='Attendance record saved.';$('singleCount').value='';loadData()})
+ .withFailureHandler(e=>$('singleMsg').textContent=e.message).addAttendance({date,event,headcount});
+}
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function dateFromCell(v,cell){
+ if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
+ if(typeof v==='number'&&cell&&cell.t==='n'){const d=XLSX.SSF.parse_date_code(v);if(d)return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`}
+ const s=String(v||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+ m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m){const day=+m[1],month=+m[2],year=+m[3];if(day>12)return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;if(month>12)return `${year}-${String(day).padStart(2,'0')}-${String(month).padStart(2,'0')}`;return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
+ throw new Error('Unrecognised date: '+s+'. Prefer YYYY-MM-DD.');
+}
+function validateUpload(){
+ const f=$('uploadFile').files[0];if(!f){$('uploadMsg').textContent='Choose a workbook first.';return}
+ if(typeof XLSX==='undefined'){$('uploadMsg').textContent='Spreadsheet reader did not load. Check whether your Workspace allows the SheetJS CDN.';return}
+ UPLOAD_NAME=f.name;$('validateBtn').disabled=true;$('uploadMsg').textContent='Reading workbook…';
+ f.arrayBuffer().then(buf=>{
+  const book=XLSX.read(buf,{type:'array',cellDates:true});let matrix=null,cols=null,sheetName='';
+  for(const name of book.SheetNames){const rows=XLSX.utils.sheet_to_json(book.Sheets[name],{header:1,defval:''});for(let i=0;i<Math.min(rows.length,25);i++){
+   const h=rows[i].map(norm),di=h.findIndex(x=>['servicedate','date','week'].includes(x)),ei=h.findIndex(x=>['event','servicetype'].includes(x)),ni=h.findIndex(x=>['headcount','attendance','numberattending','count'].includes(x));
+   if(di>=0&&ei>=0&&ni>=0){matrix=rows.slice(i+1);cols={di,ei,ni};sheetName=name;break}
+  }if(matrix)break}
+  if(!matrix)throw new Error('Could not find Service Date, Event and Headcount columns. Use the supplied migration/template format.');
+  const records=[],errors=[];
+  matrix.forEach((r,i)=>{if(!r[cols.di]&&!r[cols.ei]&&!r[cols.ni])return;try{const date=dateFromCell(r[cols.di],null),event=String(r[cols.ei]||'').trim(),headcount=Number(r[cols.ni]);if(!event)throw new Error('Missing event');if(!Number.isInteger(headcount)||headcount<0)throw new Error('Headcount must be a whole number ≥ 0');records.push({date,event,headcount})}catch(e){errors.push(`Row ${i+2}: ${e.message}`)}});
+  if(errors.length)throw new Error(errors.slice(0,8).join(' · ')+(errors.length>8?` · and ${errors.length-8} more errors`:''));
+  if(!records.length)throw new Error('No valid attendance records found.');
+  $('uploadMsg').textContent=`Found ${records.length} records in “${sheetName}”. Checking against the database…`;
+  google.script.run.withSuccessHandler(showImportPlan).withFailureHandler(e=>{$('uploadMsg').textContent=e.message;$('validateBtn').disabled=false}).previewImport(records);
+ }).catch(e=>{$('uploadMsg').textContent=e.message;$('validateBtn').disabled=false});
+}
+function showImportPlan(p){
+ IMPORT_PLAN=p;$('importReview').classList.remove('hide');
+ $('importSummary').innerHTML=`<span>${p.total} rows checked</span><span class="good">${p.newRecords.length} new records</span><span>${p.identical.length} identical duplicates · skipped</span><span class="warn">${p.conflicts.length} conflicts · review needed</span>`;
+ $('newTable').innerHTML=p.newRecords.length?`<table><thead><tr><th>Date</th><th>Event</th><th class="num">Headcount</th></tr></thead><tbody>${p.newRecords.slice(0,150).map(r=>`<tr><td>${r.date}</td><td>${safe(r.event)}</td><td class="num">${r.headcount}</td></tr>`).join('')}</tbody></table>${p.newRecords.length>150?`<p class="note">Showing 150 of ${p.newRecords.length} new rows.</p>`:''}`:'<div class="empty">No new rows.</div>';
+ $('conflictTable').innerHTML=p.conflicts.length?`<table><thead><tr><th>Approve update</th><th>Date</th><th>Event</th><th class="num">Current</th><th class="num">Uploaded</th></tr></thead><tbody>${p.conflicts.map((r,i)=>`<tr><td><input type="checkbox" class="approveConflict" data-index="${i}"></td><td>${r.date}</td><td>${safe(r.event)}</td><td class="num">${r.oldHeadcount}</td><td class="num">${r.newHeadcount}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No conflicts found.</div>';
+ $('commitBtn').disabled=false;$('validateBtn').disabled=false;$('uploadMsg').textContent='Preview ready. Review the rows and approve any corrections.';
+}
+function commitImport(){
+ if(!IMPORT_PLAN)return;
+ const approved=[...document.querySelectorAll('.approveConflict:checked')].map(el=>IMPORT_PLAN.conflicts[Number(el.dataset.index)]);
+ $('commitBtn').disabled=true;$('commitMsg').textContent='Saving approved records…';
+ google.script.run.withSuccessHandler(r=>{$('commitMsg').textContent=`Import complete: ${r.added} added, ${r.updated} updated, ${r.skipped} skipped.`;IMPORT_PLAN=null;loadData();})
+ .withFailureHandler(e=>{$('commitMsg').textContent=e.message;$('commitBtn').disabled=false})
+ .commitImport(IMPORT_PLAN.newRecords,approved,UPLOAD_NAME,IMPORT_PLAN.total);
+}
 const CSV_URL =
 "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ39bWsiEgk1g1bMpKe262KvTeZJVvn3MBTxOuXFGdaSw1DxOhFIAogd60SgO0OtxJ40i2VVYDMxgPV/pub?gid=401296746&single=true&output=csv";
 
-function parseCSV(text) {
-    return text
-        .trim()
-        .split("\n")
-        .map(row => row.split(","));
-}
-
-async function loadData() {
+async function loadSheetData() {
 
     try {
 
+        $('loadStatus').textContent =
+            'Loading attendance records...';
+
         const response = await fetch(CSV_URL);
+
         const csvText = await response.text();
 
-        const rows = parseCSV(csvText);
+        const rows = csvText
+            .trim()
+            .split('\n')
+            .map(r => r.split(','));
 
-        const records = [];
+        DATA = [];
 
-        rows.slice(1).forEach(row => {
+        rows.slice(1).forEach(r => {
 
-            const serviceDate = row[1];
-            const event = row[2];
-            const headcount = parseInt(row[3]);
+            const rawDate = (r[1] || '').trim();
 
-            if (!serviceDate || isNaN(headcount)) return;
+            const parts = rawDate.split('/');
 
-            records.push({
-                date: serviceDate,
-                event: event,
-                attendance: headcount
-            });
+            let date = rawDate;
 
-        });
+            if(parts.length === 3){
 
-        document.getElementById("status").innerHTML =
-            `✅ Connected to Google Sheet • ${records.length} services loaded`;
+                let day = parts[0].padStart(2,'0');
+                let month = parts[1].padStart(2,'0');
 
-        const totalAttendance =
-            records.reduce((sum,r) => sum + r.attendance, 0);
+                let year = parts[2];
 
-        const averageAttendance =
-            Math.round(totalAttendance / records.length);
+                if(year.length === 2){
+                    year = '20' + year;
+                }
 
-        const highestAttendance =
-            Math.max(...records.map(r => r.attendance));
-
-        document.getElementById("total").textContent =
-            totalAttendance.toLocaleString();
-
-        document.getElementById("average").textContent =
-            averageAttendance.toLocaleString();
-
-        document.getElementById("highest").textContent =
-            highestAttendance.toLocaleString();
-
-        document.getElementById("services").textContent =
-            records.length.toLocaleString();
-
-        const yearly = {};
-
-        records.forEach(record => {
-
-            const yearMatch =
-                record.date.match(/20\d\d/);
-
-            if (!yearMatch) return;
-
-            const year = yearMatch[0];
-
-            if (!yearly[year]) {
-                yearly[year] = {
-                    total: 0,
-                    services: 0
-                };
+                date =
+                    `${year}-${month}-${day}`;
             }
 
-            yearly[year].total += record.attendance;
-            yearly[year].services += 1;
+            const event =
+                (r[2] || '').trim();
+
+            const headcount =
+                parseInt(r[3],10);
+
+            if(
+                date &&
+                event &&
+                !isNaN(headcount)
+            ){
+                DATA.push({
+                    date,
+                    event,
+                    headcount
+                });
+            }
 
         });
 
-        document.getElementById("yearTable").innerHTML =
-            Object.keys(yearly)
-            .sort((a,b)=>b-a)
-            .map(year => `
-            <tr>
-                <td>${year}</td>
-                <td>${yearly[year].total}</td>
-                <td>${yearly[year].services}</td>
-                <td>${Math.round(yearly[year].total / yearly[year].services)}</td>
-            </tr>
-            `)
-            .join("");
+        EVENTS =
+            [...new Set(
+                DATA.map(r => r.event)
+            )];
 
-        document.getElementById("recentTable").innerHTML =
-            records
-            .slice()
-            .reverse()
-            .slice(0,20)
-            .map(record => `
-            <tr>
-                <td>${record.date}</td>
-                <td>${record.event}</td>
-                <td>${record.attendance}</td>
-            </tr>
-            `)
-            .join("");
+        IS_ADMIN = false;
 
-    } catch(error) {
+        populateFilters();
+
+        render();
+
+        $('tabAdmin')
+            .classList.add('hide');
+
+        $('loadStatus').textContent =
+            `${DATA.length} records loaded from Google Sheets`;
+
+    }
+
+    catch(error){
 
         console.error(error);
 
-        document.getElementById("status").innerHTML =
-            "❌ Could not load Google Sheet";
+        $('loadStatus').textContent =
+            'Could not load Google Sheet';
 
     }
 
 }
 
-loadData();
-
-</script>
-
-</body>
-</html>
+loadSheetData();
