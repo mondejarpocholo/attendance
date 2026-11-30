@@ -241,13 +241,98 @@ function commitImport(){
  .withFailureHandler(e=>{$('commitMsg').textContent=e.message;$('commitBtn').disabled=false})
  .commitImport(IMPORT_PLAN.newRecords,approved,UPLOAD_NAME,IMPORT_PLAN.total);
 }
-// Local visual preview only: sample records from the uploaded workbook.
-DATA = [{"date":"2025-08-03","event":"Sunday Church Service","headcount":122},{"date":"2025-08-10","event":"Sunday Church Service","headcount":142},{"date":"2025-08-17","event":"Sunday Church Service","headcount":232},{"date":"2025-08-24","event":"Sunday Church Service","headcount":125}];
-EVENTS = ["Sunday Church Service","Easter Service","Christmas Service","Baptism Sunday","Vision Sunday"];
-IS_ADMIN = false;
-populateFilters(); render();
-$('tabAdmin').classList.add('hide');
-$('loadStatus').textContent = 'Preview mode · sample data only';
-</script>
-</body>
-</html>
+const CSV_URL =
+"https://docs.google.com/spreadsheets/d/e/2PACX-1vQ39bWsiEgk1g1bMpKe262KvTeZJVvn3MBTxOuXFGdaSw1DxOhFIAogd60SgO0OtxJ40i2VVYDMxgPV/pub?gid=401296746&single=true&output=csv";
+
+async function loadSheetData() {
+
+    try {
+
+        $('loadStatus').textContent =
+            'Loading attendance records...';
+
+        const response = await fetch(CSV_URL);
+
+        const csvText = await response.text();
+
+        const rows = csvText
+            .trim()
+            .split('\n')
+            .map(r => r.split(','));
+
+        DATA = [];
+
+        rows.slice(1).forEach(r => {
+
+            const rawDate = (r[1] || '').trim();
+
+            const parts = rawDate.split('/');
+
+            let date = rawDate;
+
+            if(parts.length === 3){
+
+                let day = parts[0].padStart(2,'0');
+                let month = parts[1].padStart(2,'0');
+
+                let year = parts[2];
+
+                if(year.length === 2){
+                    year = '20' + year;
+                }
+
+                date =
+                    `${year}-${month}-${day}`;
+            }
+
+            const event =
+                (r[2] || '').trim();
+
+            const headcount =
+                parseInt(r[3],10);
+
+            if(
+                date &&
+                event &&
+                !isNaN(headcount)
+            ){
+                DATA.push({
+                    date,
+                    event,
+                    headcount
+                });
+            }
+
+        });
+
+        EVENTS =
+            [...new Set(
+                DATA.map(r => r.event)
+            )];
+
+        IS_ADMIN = false;
+
+        populateFilters();
+
+        render();
+
+        $('tabAdmin')
+            .classList.add('hide');
+
+        $('loadStatus').textContent =
+            `${DATA.length} records loaded from Google Sheets`;
+
+    }
+
+    catch(error){
+
+        console.error(error);
+
+        $('loadStatus').textContent =
+            'Could not load Google Sheet';
+
+    }
+
+}
+
+loadSheetData();
